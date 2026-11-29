@@ -298,6 +298,7 @@ CONVERTERS: dict[str, Callable[[_Builder, str, dict], None]] = {
             range=d.get("range"),
             human_door=d.get("humanDoor"),
             animal_door=d.get("animalDoor"),
+            sprite=d.get("sprite"),
             paint=d["paint"],
             removable=d["removable"],
             icon=d.get("icon"),

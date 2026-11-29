@@ -30,6 +30,7 @@ export const catalog = toCatalog(
         category: 'building',
         placement: 'buildable',
         size: { w: 2, h: 2 },
+        sprite: { w: 2, h: 4 },
         paint: false,
         removable: true,
         humanDoor: { x: 0, y: 1 },

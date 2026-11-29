@@ -254,8 +254,9 @@ def test_should_keep_size_doors_and_flags_when_converting_planner_objects(result
     assert barn.human_door.as_dict() == {"x": 3, "y": 4}
     assert barn.animal_door.as_dict() == {"x": 5, "y": 3, "w": 1, "h": 1}
     assert barn.item == "barn" and barn.removable is True
+    assert barn.sprite.as_dict() == {"w": 7, "h": 7}
     assert by_key(result, "PLANNER_OBJECT#farmhouse", "PLANNER_OBJECT").removable is False
     sprinkler = by_key(result, "PLANNER_OBJECT#quality-sprinkler", "PLANNER_OBJECT")
     assert sprinkler.range.as_dict() == {"shape": "square", "radius": 1}
-    assert sprinkler.animal_door is None
+    assert sprinkler.animal_door is None and sprinkler.sprite is None
     assert by_key(result, "PLANNER_OBJECT#tilled-soil", "PLANNER_OBJECT").paint is True

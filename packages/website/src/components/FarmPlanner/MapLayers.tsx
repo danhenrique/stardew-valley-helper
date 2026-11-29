@@ -61,6 +61,20 @@ export const Outline = ({
   />
 );
 
+/** Tallest building icon relative to its width (obelisks are 3 x 8 tiles). */
+const MAX_SPRITE_RATIO = 4;
+
+/** Where a building's icon is drawn, as in the game: from the footprint's left and bottom edges,
+ * rising above the footprint. Without a sprite size the icon keeps its own ratio at footprint width. */
+const spriteBoxOf = (def: PlannerObjectDef, box: Box): Box => {
+  const w = def.sprite?.w ?? box.w;
+  const h = def.sprite?.h ?? box.w * MAX_SPRITE_RATIO;
+  return { x: box.x, y: box.y + box.h - h, w, h };
+};
+
+/** Bottom edge of an object's footprint: objects lower on the map are drawn later, on top. */
+const bottomOf = (def: PlannerObjectDef, o: PlacedObject) => o.y + def.size.h;
+
 /** Painted ids as merged paths, every other object as a rect with its icon. */
 export const ObjectsLayer = ({
   objects,
@@ -113,49 +127,65 @@ export const ObjectsLayer = ({
           />
         );
       })}
-      {objects.map((o, i) => {
-        const def = catalog.get(o.t);
-        if (!def || def.paint) return null;
-        const box = boxOf(def, o);
-        const side = Math.min(box.w, box.h);
-        return (
-          <g key={i} data-object={o.t} data-index={i}>
-            <title>{def.name}</title>
-            <rect
-              x={box.x}
-              y={box.y}
-              width={box.w}
-              height={box.h}
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-              className="fill-white/50 stroke-gray-700 dark:fill-gray-900/50 dark:stroke-gray-200"
-            />
-            {def.icon ? (
-              <image
-                href={iconUrl(def.icon)}
-                x={box.x + (box.w - side) / 2}
-                y={box.y + (box.h - side) / 2}
-                width={side}
-                height={side}
-                className="[image-rendering:pixelated]"
+      {objects
+        .flatMap((o, i) => {
+          const def = catalog.get(o.t);
+          return def && !def.paint ? [{ o, i, def }] : [];
+        })
+        .sort((a, b) => bottomOf(a.def, a.o) - bottomOf(b.def, b.o))
+        .map(({ o, i, def }) => {
+          const box = boxOf(def, o);
+          const side = Math.min(box.w, box.h);
+          const sprite =
+            def.category === 'building' ? spriteBoxOf(def, box) : undefined;
+          return (
+            <g key={i} data-object={o.t} data-index={i}>
+              <title>{def.name}</title>
+              <rect
+                x={box.x}
+                y={box.y}
+                width={box.w}
+                height={box.h}
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+                className="fill-white/50 stroke-gray-700 dark:fill-gray-900/50 dark:stroke-gray-200"
               />
-            ) : (
-              box.w >= 2 && (
-                <text
-                  x={box.x + box.w / 2}
-                  y={box.y + box.h / 2}
-                  fontSize={0.6}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  className="fill-gray-900 select-none dark:fill-white"
-                >
-                  {def.name}
-                </text>
-              )
-            )}
-          </g>
-        );
-      })}
+              {def.icon && sprite ? (
+                <image
+                  href={iconUrl(def.icon)}
+                  x={sprite.x}
+                  y={sprite.y}
+                  width={sprite.w}
+                  height={sprite.h}
+                  preserveAspectRatio="xMidYMax meet"
+                  className="pointer-events-none [image-rendering:pixelated]"
+                />
+              ) : def.icon ? (
+                <image
+                  href={iconUrl(def.icon)}
+                  x={box.x + (box.w - side) / 2}
+                  y={box.y + (box.h - side) / 2}
+                  width={side}
+                  height={side}
+                  className="[image-rendering:pixelated]"
+                />
+              ) : (
+                box.w >= 2 && (
+                  <text
+                    x={box.x + box.w / 2}
+                    y={box.y + box.h / 2}
+                    fontSize={0.6}
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    className="fill-gray-900 select-none dark:fill-white"
+                  >
+                    {def.name}
+                  </text>
+                )
+              )}
+            </g>
+          );
+        })}
     </g>
   );
 };

@@ -20,6 +20,10 @@ describe('toCatalog', () => {
     expect(catalog.get('tilled-soil')?.kind).toBeUndefined();
     expect(catalog.get('scarecrow')?.kind).toBeUndefined();
   });
+  it('should read the sprite size when a building has one', () => {
+    expect(catalog.get('shed')?.sprite).toEqual({ w: 2, h: 4 });
+    expect(catalog.get('coop')?.sprite).toBeUndefined();
+  });
   it('skips entities with invalid attributes', () => {
     expect(
       toCatalog(

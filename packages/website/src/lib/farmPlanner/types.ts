@@ -17,6 +17,8 @@ export type PlannerObjectDef = {
   icon: string | null;
   category: 'building' | 'planting' | 'machine' | 'decoration';
   size: { w: number; h: number };
+  /** Drawn sprite of a building in tiles, as in the game: footprint width, standing on its bottom edge. */
+  sprite?: { w: number; h: number };
   placement: 'buildable' | 'diggable' | 'any';
   paint: boolean;
   removable: boolean;

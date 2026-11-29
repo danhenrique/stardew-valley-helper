@@ -24,6 +24,10 @@
   "w": 1,
   "h": 1
  },
+ "sprite": {
+  "w": 7,
+  "h": 7
+ },
  "paint": false,
  "removable": true,
  "icon": null
