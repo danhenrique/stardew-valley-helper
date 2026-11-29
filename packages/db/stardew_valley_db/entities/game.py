@@ -110,6 +110,7 @@ class PlannerObject(GameEntity, discriminator="PlannerObject"):
     range = MapAttribute(null=True)
     human_door = MapAttribute(null=True, attr_name="humanDoor")
     animal_door = MapAttribute(null=True, attr_name="animalDoor")
+    sprite = MapAttribute(null=True)  # drawn size in tiles (buildings), may rise above the footprint
     paint = BooleanAttribute()
     removable = BooleanAttribute()
     icon = UnicodeAttribute(null=True)

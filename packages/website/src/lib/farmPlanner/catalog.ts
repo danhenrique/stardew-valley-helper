@@ -59,6 +59,13 @@ const toDef = (
     removable: a['removable'] !== false,
   };
 
+  const sprite = isRecord(a['sprite']) ? a['sprite'] : undefined;
+  const spriteW = num(sprite?.['w']);
+  const spriteH = num(sprite?.['h']);
+  if (spriteW !== undefined && spriteH !== undefined) {
+    def.sprite = { w: spriteW, h: spriteH };
+  }
+
   const human = readRect(a['humanDoor']);
   if (human) def.humanDoor = { x: human.x, y: human.y };
   const animal = readRect(a['animalDoor']);

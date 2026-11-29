@@ -17,6 +17,10 @@
     "x": 5,
     "y": 2
   },
+  "sprite": {
+    "w": 10,
+    "h": 9
+  },
   "removable": false,
   "paint": false
 }

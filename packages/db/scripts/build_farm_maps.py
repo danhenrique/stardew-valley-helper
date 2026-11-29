@@ -385,8 +385,43 @@ def _warn(message: str) -> None:
     print(f"warning: {message}")
 
 
-def planner_catalog(buildings_json: dict, data_dir: Path) -> list[dict]:
+# Textures that hold several frames or parts: the size in pixels of the building's own sprite.
+SHEET_SPRITES = {
+    "junimo-hut": (48, 64),  # four seasonal frames side by side
+    "fish-pond": (80, 80),  # the pond; the rest of the sheet holds the nets and decorations
+}
+
+
+def sprite_sizes(buildings_json: dict, content: Path) -> dict[str, dict[str, int]]:
+    """Drawn sprite (w, h) of each building in tiles, from Data/Buildings.json: its SourceRect, else the
+    whole texture. In game the sprite stands on the footprint's bottom edge and may rise above it."""
+    sprites = {}
+    for key, building in buildings_json.items():
+        object_id = _slug(key)
+        rect = building.get("SourceRect") or {}
+        if object_id in SHEET_SPRITES:
+            width, height = SHEET_SPRITES[object_id]
+        elif rect.get("Width", 0) > 0 and rect.get("Height", 0) > 0:
+            width, height = rect["Width"], rect["Height"]
+        elif building.get("Texture"):
+            from PIL import Image  # dev dependency, only needed when reading textures
+
+            texture_path = building["Texture"].replace("\\", "/")  # Data/Buildings.json uses Windows separators
+            with Image.open(content / f"{texture_path}.png") as texture:
+                width, height = texture.size
+        else:
+            continue
+        if width % TILE or height % TILE:
+            raise ExtractError(f"{object_id}: sprite {width}x{height} is not whole {TILE}px tiles")
+        sprites[object_id] = {"w": width // TILE, "h": height // TILE}
+    return sprites
+
+
+def planner_catalog(
+    buildings_json: dict, data_dir: Path, sprites: dict[str, dict[str, int]] | None = None
+) -> list[dict]:
     """The planner's object catalog. Listed ids missing from the data are skipped with a warning."""
+    sprites = sprites or {}
     items = _load_items(data_dir)
     catalog: dict[str, dict] = {}
 
@@ -422,6 +457,8 @@ def planner_catalog(buildings_json: dict, data_dir: Path) -> list[dict]:
         door = building.get("AnimalDoor") or {}
         if door.get("X", -1) >= 0 and door.get("Width", 0) > 0 and door.get("Height", 0) > 0:
             extra["animalDoor"] = {"x": door["X"], "y": door["Y"], "w": door["Width"], "h": door["Height"]}
+        if object_id in sprites:
+            extra["sprite"] = sprites[object_id]
         placement = "any" if object_id in ANY_PLACEMENT_BUILDINGS else "buildable"
         extra["removable"] = object_id not in FIXED_BUILDINGS
         if object_id in OWN_BUILDING_NAMES:
@@ -528,7 +565,7 @@ def main(argv: list[str]) -> int:
             _dump(staging / "farms" / f"{farm_id}.json", _farm(tmx, farm_id, sizes))
             render_background(tmx, staging / "backgrounds" / f"{farm_id}.webp")
             print(f"{farm_id}: {tmx.width} x {tmx.height}")
-        for entry in planner_catalog(buildings, data_dir):
+        for entry in planner_catalog(buildings, data_dir, sprite_sizes(buildings, content)):
             _dump(staging / PLANNER_TYPE / f"{entry['id']}.json", entry)
     except (ExtractError, OSError, KeyError, ValueError) as error:
         shutil.rmtree(staging, ignore_errors=True)

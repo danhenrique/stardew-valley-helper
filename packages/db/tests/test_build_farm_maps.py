@@ -332,6 +332,58 @@ def test_catalog_planting_machine_and_decoration(tmp_path, capsys):
     assert "deluxe-scarecrow" not in catalog
 
 
+def _texture(content: Path, name: str, size: tuple[int, int]) -> None:
+    path = content / "Buildings" / f"{name}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGBA", size).save(path)
+
+
+def test_should_size_the_sprite_from_the_source_rect_when_it_is_set(tmp_path):
+    barn = BARN | {"Texture": "Buildings\\Barn", "SourceRect": {"X": 0, "Y": 0, "Width": 112, "Height": 112}}
+    assert farm_maps.sprite_sizes({"Barn": barn}, tmp_path) == {"barn": {"w": 7, "h": 7}}
+
+
+def test_should_size_the_sprite_from_the_whole_texture_when_the_source_rect_is_empty(tmp_path):
+    _texture(tmp_path, "Silo", (48, 128))
+    silo = {
+        "Size": {"X": 3, "Y": 3},
+        "Texture": "Buildings\\Silo",
+        "SourceRect": {"X": 0, "Y": 0, "Width": 0, "Height": 0},
+    }
+    assert farm_maps.sprite_sizes({"Silo": silo}, tmp_path) == {"silo": {"w": 3, "h": 8}}
+
+
+def test_should_size_the_sprite_from_one_frame_when_the_texture_is_a_sprite_sheet(tmp_path):
+    _texture(tmp_path, "Junimo Hut", (256, 64))
+    _texture(tmp_path, "Fish Pond", (160, 176))
+    buildings = {
+        "Junimo Hut": {"Size": {"X": 3, "Y": 2}, "Texture": "Buildings\\Junimo Hut"},
+        "Fish Pond": {"Size": {"X": 5, "Y": 5}, "Texture": "Buildings\\Fish Pond"},
+    }
+    assert farm_maps.sprite_sizes(buildings, tmp_path) == {
+        "junimo-hut": {"w": 3, "h": 4},
+        "fish-pond": {"w": 5, "h": 5},
+    }
+
+
+def test_should_skip_the_sprite_when_the_building_has_no_texture(tmp_path):
+    assert farm_maps.sprite_sizes({"Barn": BARN}, tmp_path) == {}
+
+
+def test_should_fail_when_the_sprite_is_not_whole_tiles(tmp_path):
+    _texture(tmp_path, "Odd", (40, 64))
+    with pytest.raises(farm_maps.ExtractError, match="odd"):
+        farm_maps.sprite_sizes({"Odd": {"Size": {"X": 2, "Y": 2}, "Texture": "Buildings\\Odd"}}, tmp_path)
+
+
+def test_should_carry_the_sprite_size_when_cataloging_a_building(tmp_path):
+    _item(tmp_path, "buildings", "barn", "Barn", "Celeiro")
+    sprites = {"barn": {"w": 7, "h": 7}}
+    catalog = {o["id"]: o for o in farm_maps.planner_catalog({"Barn": BARN}, tmp_path, sprites)}
+    assert catalog["barn"]["sprite"] == {"w": 7, "h": 7}
+    assert "sprite" not in catalog["tilled-soil"]
+
+
 def test_catalog_skips_building_without_data_file(tmp_path, capsys):
     catalog = farm_maps.planner_catalog({"Barn": BARN}, tmp_path)
     assert "barn" not in {o["id"] for o in catalog}
