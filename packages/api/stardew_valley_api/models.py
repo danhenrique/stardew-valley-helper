@@ -309,3 +309,42 @@ CONFLICT_RESPONSE: dict[int | str, dict[str, Any]] = {
     409: {"model": ErrorDetail, "description": "Plan changed elsewhere"}
 }
 BAD_REQUEST_RESPONSE: dict[int | str, dict[str, Any]] = {400: {"model": ErrorDetail, "description": "Invalid plan"}}
+
+
+Tracker = Literal["bundles", "museum", "cooking", "crafting", "monsters", "achievements"]
+TRACKERS: tuple[Tracker, ...] = ("bundles", "museum", "cooking", "crafting", "monsters", "achievements")
+# A game id, or a bundle slot `<bundleId>.<index>`.
+PROGRESS_ITEM_PATTERN = r"^[a-z0-9-]{1,64}(\.[0-9]{1,2})?$"
+
+
+class ProgressOut(CamelModel):
+    """Ids marked done per tracker, sorted; an empty list when nothing is done."""
+
+    bundles: list[str] = Field(default_factory=list)
+    museum: list[str] = Field(default_factory=list)
+    cooking: list[str] = Field(default_factory=list)
+    crafting: list[str] = Field(default_factory=list)
+    monsters: list[str] = Field(default_factory=list)
+    achievements: list[str] = Field(default_factory=list)
+
+
+class BundleRequirementOut(CamelModel):
+    """One slot of a bundle: an item (with quantity) or an amount of gold."""
+
+    index: int
+    item: str | None = None
+    qty: int | None = None
+    gold: int | None = None
+    rain_only: bool | None = None
+    seasons: list[Season] | None = None
+
+
+class BundleOut(CamelModel):
+    id: str
+    name: LocalizedTextOut | None = None
+    room_id: str
+    room_name: LocalizedTextOut | None = None
+    remixed: bool
+    slots_required: int
+    quality: str | None = None
+    requirements: list[BundleRequirementOut] = Field(default_factory=list)

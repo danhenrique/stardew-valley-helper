@@ -4,7 +4,14 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Self
 
-from pynamodb.attributes import BooleanAttribute, MapAttribute, NumberAttribute, UnicodeAttribute
+from pynamodb.attributes import (
+    BooleanAttribute,
+    MapAttribute,
+    NumberAttribute,
+    UnicodeAttribute,
+    UnicodeSetAttribute,
+)
+from pynamodb.expressions.condition import size
 from ulid import ULID
 
 from .base import BaseModel
@@ -13,6 +20,8 @@ PROFILE_SK = "PROFILE"
 PLANTING_PREFIX = "PLANTING#"
 MACHINE_PREFIX = "MACHINE#"
 FARMPLAN_PREFIX = "FARMPLAN#"
+PROGRESS_PREFIX = "PROGRESS#"
+PROGRESS_LIMIT = 1000
 
 
 def player_pk(player_id: str) -> str:
@@ -160,6 +169,44 @@ class FarmPlan(BaseModel, discriminator="FarmPlan"):
             item
             for item in BaseModel.query(player_pk(player_id), BaseModel.sk.startswith(FARMPLAN_PREFIX))
             if isinstance(item, FarmPlan)
+        ]
+
+
+class PlayerProgress(BaseModel, discriminator="PlayerProgress"):
+    """Ids a player marked done in one tracker (bundles, museum...). DynamoDB drops an empty set."""
+
+    done = UnicodeSetAttribute(null=True)
+    updated_at = UnicodeAttribute(null=True, attr_name="updatedAt")
+
+    @property
+    def tracker(self) -> str:
+        return self.sk.removeprefix(PROGRESS_PREFIX)
+
+    @classmethod
+    def key(cls, player_id: str, tracker: str) -> tuple[str, str]:
+        return player_pk(player_id), f"{PROGRESS_PREFIX}{tracker}"
+
+    @classmethod
+    def mark(cls, player_id: str, tracker: str, item_id: str, done: bool, limit: int | None = None) -> None:
+        """Adds or removes one id atomically, creating the record on the first mark. Adding to a set
+        that already holds ``limit`` ids (``PROGRESS_LIMIT`` by default) raises ``UpdateError``
+        (conditional check failed)."""
+        limit = PROGRESS_LIMIT if limit is None else limit
+        record = cls(*cls.key(player_id, tracker))
+        actions = [
+            cls.entity_type.set(cls),
+            cls.done.add({item_id}) if done else cls.done.delete({item_id}),
+            cls.updated_at.set(_now()),
+        ]
+        condition = (cls.done.does_not_exist() | (size(cls.done) < limit)) if done else None
+        record.update(actions=actions, condition=condition)
+
+    @staticmethod
+    def list_for_player(player_id: str) -> list[PlayerProgress]:
+        return [
+            item
+            for item in BaseModel.query(player_pk(player_id), BaseModel.sk.startswith(PROGRESS_PREFIX))
+            if isinstance(item, PlayerProgress)
         ]
 
 
