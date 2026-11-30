@@ -148,7 +148,12 @@
     "rainFish": "Peixes de chuva",
     "allFish": "Ver todos os peixes",
     "fishLoading": "Carregando peixes...",
-    "fishError": "Não foi possível carregar os peixes."
+    "fishError": "Não foi possível carregar os peixes.",
+    "lovedGifts": "Presentes amados",
+    "moreGifts": "+{count} mais",
+    "allGifts": "Ver todos os presentes",
+    "villagerPage": "Página do morador",
+    "noLovedGifts": "Sem presentes amados nos dados."
   },
   "farming": {
     "title": "Produção",

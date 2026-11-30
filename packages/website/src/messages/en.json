@@ -148,7 +148,12 @@
     "rainFish": "Rain fish",
     "allFish": "See all fish",
     "fishLoading": "Loading fish...",
-    "fishError": "Could not load the fish."
+    "fishError": "Could not load the fish.",
+    "lovedGifts": "Loved gifts",
+    "moreGifts": "+{count} more",
+    "allGifts": "See all gifts",
+    "villagerPage": "Villager page",
+    "noLovedGifts": "No loved gifts in the data."
   },
   "farming": {
     "title": "Farming",
