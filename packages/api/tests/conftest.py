@@ -15,11 +15,14 @@ TEST_TABLE = "test-stardew-valley-db"
 @pytest.fixture(autouse=True)
 def reset_game_data_cache():
     """Each test seeds its own moto table, so cached game data must not leak between tests."""
-    from stardew_valley_api.routes.farm_plans import CACHE
+    from stardew_valley_api.routes import catalog, farm_plans
 
-    CACHE.clear()
+    caches = (farm_plans.CACHE, catalog.CACHE)
+    for cache in caches:
+        cache.clear()
     yield
-    CACHE.clear()
+    for cache in caches:
+        cache.clear()
 
 
 @pytest.fixture

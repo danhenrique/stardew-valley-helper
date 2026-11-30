@@ -1,9 +1,13 @@
+import pytest
+from pynamodb.exceptions import UpdateError
+
 from stardew_valley_db.entities import (
     FarmPlan,
     GameDateAttribute,
     MachineBatch,
     Planting,
     PlayerProfile,
+    PlayerProgress,
     player_records,
 )
 
@@ -124,3 +128,39 @@ def test_should_list_only_the_players_plans_when_listing_farm_plans(table):
     PlayerProfile.get_or_default("p1").save()
     Planting.new("p1", seed_id="test-seed").save()
     assert [p.sk for p in FarmPlan.list_for_player("p1")] == [mine.sk]
+
+
+def test_should_create_progress_record_with_discriminator_when_marking_first_id(table):
+    PlayerProgress.mark("p1", "museum", "amethyst", done=True)
+    [record] = PlayerProgress.list_for_player("p1")
+    assert record.tracker == "museum" and record.done == {"amethyst"} and record.updated_at
+
+
+def test_should_keep_other_ids_when_marking_and_unmarking_progress(table):
+    for item_id in ("a", "b", "c"):
+        PlayerProgress.mark("p1", "museum", item_id, done=True)
+    PlayerProgress.mark("p1", "museum", "b", done=False)
+    PlayerProgress.mark("p1", "museum", "missing", done=False)
+    assert PlayerProgress.list_for_player("p1")[0].done == {"a", "c"}
+
+
+def test_should_list_only_progress_of_the_player_when_listing_progress(table):
+    PlayerProgress.mark("p1", "museum", "a", done=True)
+    PlayerProgress.mark("p2", "bundles", "b.0", done=True)
+    PlayerProfile.get_or_default("p1").save()
+    assert [r.tracker for r in PlayerProgress.list_for_player("p1")] == ["museum"]
+
+
+def test_should_refuse_new_id_when_progress_set_is_full(table):
+    PlayerProgress.mark("p1", "museum", "a", done=True, limit=2)
+    PlayerProgress.mark("p1", "museum", "b", done=True, limit=2)
+    with pytest.raises(UpdateError):
+        PlayerProgress.mark("p1", "museum", "c", done=True, limit=2)
+    PlayerProgress.mark("p1", "museum", "a", done=False, limit=2)
+    assert PlayerProgress.list_for_player("p1")[0].done == {"b"}
+
+
+def test_should_ignore_progress_records_when_reading_player_records(table):
+    PlayerProgress.mark("p1", "museum", "a", done=True)
+    records = player_records("p1")
+    assert records.profile is None and records.plantings == [] and records.machines == []

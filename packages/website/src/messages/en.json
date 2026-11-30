@@ -47,8 +47,10 @@
     "farm": "Farm",
     "seeds": "Seeds",
     "fish": "Fish",
+    "villagers": "Villagers",
     "calendar": "Calendar",
     "shops": "Shops",
+    "progress": "Progress",
     "openUserMenu": "Open user menu",
     "openMainMenu": "Open main menu",
     "signOut": "Sign out",
@@ -586,6 +588,101 @@
       "except": "except {names}"
     },
     "hoursTwo": "{first} and {second}"
+  },
+  "villagers": {
+    "title": "Villagers",
+    "loading": "Loading villagers...",
+    "loadError": "Could not load the villagers. Reload the page.",
+    "search": "Search villagers",
+    "searchPlaceholder": "Villager name",
+    "filter": "Show",
+    "filterAll": "All",
+    "filterMarriageable": "Marriage candidates",
+    "sort": "Sort by",
+    "sortBirthday": "Next birthday",
+    "sortName": "Name",
+    "empty": "No villager matches these filters.",
+    "birthdayToday": "Birthday today!",
+    "birthdayIn": "{days, plural, one {Birthday tomorrow} other {Birthday in # days}}",
+    "noBirthday": "No birthday",
+    "marriageable": "Marriage candidate",
+    "lovedGifts": "Loved gifts",
+    "universal": {
+      "title": "Universal gifts",
+      "description": "Most villagers react to these gifts the same way, unless their own list says otherwise.",
+      "loading": "Loading universal gifts...",
+      "error": "Could not load the universal gifts."
+    },
+    "detail": {
+      "back": "All villagers",
+      "birthday": "Birthday",
+      "status": "Marriage",
+      "notMarriageable": "Not a marriage candidate",
+      "gifts": "Gift tastes",
+      "noGifts": "No gift tastes recorded.",
+      "movies": "Movie theater",
+      "lovedMovies": "Loved movies",
+      "likedMovies": "Liked movies",
+      "lovedSnacks": "Loved snacks",
+      "likedSnacks": "Liked snacks",
+      "noMovies": "No movie theater tastes recorded.",
+      "notFound": "Villager not found.",
+      "loadError": "Could not load this villager. Reload the page."
+    }
+  },
+  "progress": {
+    "title": "Progress",
+    "intro": "Check off what you have done in your save. Your progress is saved to your account.",
+    "sections": "Progress sections",
+    "chooseSection": "Choose a section",
+    "loading": "Loading progress...",
+    "loadError": "Could not load your progress. Reload the page.",
+    "tabs": {
+      "bundles": "Community Center",
+      "museum": "Museum",
+      "cooking": "Cooking",
+      "crafting": "Crafting",
+      "monsters": "Monster goals",
+      "achievements": "Achievements"
+    },
+    "summary": "{done} of {total} · {percent}%",
+    "summaryLabel": "{title}: {done} of {total} done",
+    "hideDone": "Hide completed",
+    "hideDoneHint": "Show only what is still missing.",
+    "allDone": "Everything here is done!",
+    "bundles": {
+      "mode": "Bundles",
+      "standard": "Standard",
+      "remixed": "Remixed",
+      "remixedHint": "With remixed bundles the game picks only some of these bundles for each room. Check the ones your Community Center shows.",
+      "slots": "{checked} of {required}",
+      "complete": "Complete",
+      "gold": "{amount}g",
+      "qty": "×{qty}",
+      "minQuality": "{quality} or better",
+      "rainOnly": "Rain only",
+      "summary": "{done} of {total} bundles · {percent}%",
+      "loadError": "Could not load the bundles. Reload the page."
+    },
+    "museum": {
+      "artifacts": "Artifacts",
+      "minerals": "Minerals",
+      "loadError": "Could not load the museum collection. Reload the page."
+    },
+    "recipes": {
+      "ingredients": "Ingredients of {name}",
+      "anyOf": "Any of: {names}",
+      "anyCategory": "Any {name}",
+      "loadError": "Could not load the recipes. Reload the page."
+    },
+    "monsters": {
+      "kills": "{count, plural, one {# kill} other {# kills}}",
+      "reward": "Reward: {name}",
+      "loadError": "Could not load the monster goals. Reload the page."
+    },
+    "achievements": {
+      "loadError": "Could not load the achievements. Reload the page."
+    }
   },
   "labels": {
     "season": {

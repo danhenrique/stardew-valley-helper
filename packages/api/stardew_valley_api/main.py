@@ -1,7 +1,7 @@
 import uvicorn
 
 from .init import app
-from .routes import farm_plans, fish, game, machines, player  # noqa: F401  (registers routes)
+from .routes import catalog, farm_plans, fish, game, machines, player, progress  # noqa: F401  (registers routes)
 
 __all__ = ["app"]
 
