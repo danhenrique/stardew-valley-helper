@@ -171,7 +171,7 @@ export const GlobalSearch = () => {
       >
         <MagnifyingGlassIcon aria-hidden="true" className="size-5 lg:size-4" />
         <span className="hidden flex-auto text-left lg:block">
-          {t('button')}…
+          {t('buttonHint')}
         </span>
         <kbd className="hidden font-sans text-xs text-gray-400 lg:block dark:text-gray-500">
           {t('shortcut', { key })}

@@ -679,7 +679,7 @@ describe('SeedCatalog highlight', () => {
     expect(onHighlighted).toHaveBeenCalledOnce();
   });
 
-  it('should drop the highlight after 2 seconds', () => {
+  it('should drop the highlight when 2 seconds pass', () => {
     vi.useFakeTimers();
     renderCatalog({ highlightId: 'test-melon-seeds', onHighlighted: vi.fn() });
     expect(melonCard()).toHaveClass('ring-2');
@@ -705,6 +705,33 @@ describe('SeedCatalog highlight', () => {
     rerender(<SeedCatalog {...props} highlightId="test-melon-seeds" />);
     expect(onHighlighted).toHaveBeenCalledTimes(2);
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(2);
+  });
+
+  it('should wait for the values before scrolling when they load after the first render', () => {
+    const onHighlighted = vi.fn();
+    mocks.useSeedValues.mockReturnValue({
+      data: undefined,
+      isPending: true,
+      isError: false,
+    });
+    const props = {
+      plantables: PLANTABLES,
+      initialSeason: 'spring',
+      currentSeason: 'spring',
+      currentDay: 10,
+      agriculturist: false,
+      artisan: false,
+      highlightId: 'test-melon-seeds',
+      onHighlighted,
+    } as const;
+    const { rerender } = renderWithIntl(<SeedCatalog {...props} />);
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    expect(onHighlighted).not.toHaveBeenCalled();
+    mocks.useSeedValues.mockReturnValue(loaded);
+    rerender(<SeedCatalog {...props} />);
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+    expect(melonCard()).toHaveClass('ring-2');
+    expect(onHighlighted).toHaveBeenCalledOnce();
   });
 
   it('should only call onHighlighted when the id is unknown', () => {

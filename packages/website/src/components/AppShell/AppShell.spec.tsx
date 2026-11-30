@@ -3,6 +3,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  Link,
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router';
@@ -109,6 +110,14 @@ describe('AppShell', () => {
     ).toBeInTheDocument();
   });
 
+  it('should align the last group panel to the right when it opens', async () => {
+    await renderShell();
+    await openGroup('Minha fazenda');
+    expect(await screen.findByTestId('nav-group-myFarm')).toHaveClass('left-0');
+    await openGroup('Guia');
+    expect(await screen.findByTestId('nav-group-guide')).toHaveClass('right-0');
+  });
+
   it('should close the group when a link is chosen', async () => {
     await renderShell();
     await openGroup('Guia');
@@ -138,7 +147,7 @@ describe('AppShell', () => {
     ).toHaveAttribute('aria-current', 'page');
   });
 
-  it('should keep the open tab in the link of the current page', async () => {
+  it('should keep the open tab in the link when the current page is inside a group', async () => {
     await renderShell(vi.fn(), '/farming?tab=machines');
     await openGroup('Minha fazenda');
     const panel = await screen.findByTestId('nav-group-myFarm');
@@ -221,6 +230,25 @@ describe('AppShell', () => {
       await screen.findByRole('menuitem', { name: 'Sair' }),
     );
     expect(onSignOut).toHaveBeenCalledOnce();
+  });
+});
+
+describe('AppShell mobile panel', () => {
+  it('should close the mobile panel when the page changes from outside it', async () => {
+    await renderShell(
+      vi.fn(),
+      '/',
+      <Link to="/{-$locale}/seeds">ir para sementes</Link>,
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Abrir menu principal' }),
+    );
+    expect(await screen.findByTestId('nav-mobile')).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole('link', { name: 'ir para sementes' }),
+    );
+    expect(await screen.findByText('page /seeds')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId('nav-mobile')).toBeNull());
   });
 });
 

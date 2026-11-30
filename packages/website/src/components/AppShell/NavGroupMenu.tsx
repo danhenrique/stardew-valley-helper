@@ -15,9 +15,15 @@ import type { NavGroup } from './navigation';
 type NavGroupMenuProps = {
   group: NavGroup;
   isCurrent: (to: string) => boolean;
+  /** Edge the panel lines up with; the last group opens leftwards so it fits from `md` up. */
+  align?: 'left' | 'right';
 };
 
-export const NavGroupMenu = ({ group, isCurrent }: NavGroupMenuProps) => {
+export const NavGroupMenu = ({
+  group,
+  isCurrent,
+  align = 'left',
+}: NavGroupMenuProps) => {
   const t = useTranslations('nav');
   const current = group.links.some((link) => isCurrent(link.to));
 
@@ -38,7 +44,10 @@ export const NavGroupMenu = ({ group, isCurrent }: NavGroupMenuProps) => {
       <PopoverPanel
         transition
         data-testid={`nav-group-${group.key}`}
-        className="absolute top-full left-0 z-20 mt-1 flex w-screen max-w-max bg-transparent transition data-closed:translate-y-1 data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in"
+        className={clsx(
+          align === 'right' ? 'right-0' : 'left-0',
+          'absolute top-full z-20 mt-1 flex w-screen max-w-max bg-transparent transition data-closed:translate-y-1 data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in',
+        )}
       >
         <div className="w-screen max-w-sm flex-auto rounded-3xl bg-white p-4 text-sm/6 shadow-lg outline-1 outline-gray-900/5 dark:bg-gray-800 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10">
           {group.links.map((link) => (

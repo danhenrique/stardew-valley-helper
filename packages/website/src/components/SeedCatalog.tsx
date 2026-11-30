@@ -148,23 +148,6 @@ export const SeedCatalog = ({
     if (target) setSeason(seasonShowing(target, season, prefs.location));
   }
 
-  // Then the card scrolls into view and glows for 2 s; the page clears the link either way.
-  useEffect(() => {
-    // A cleared link resets, so linking the same seed again highlights it again.
-    if (!highlightId) {
-      handled.current = undefined;
-      return;
-    }
-    if (handled.current === highlightId) return;
-    handled.current = highlightId;
-    const card = cards.current.get(highlightId);
-    if (card) {
-      card.scrollIntoView({ block: 'center' });
-      setHighlighted(highlightId);
-    }
-    onHighlighted?.();
-  }, [highlightId, onHighlighted]);
-
   useEffect(() => {
     if (!highlighted) return;
     const timer = setTimeout(() => setHighlighted(null), 2000);
@@ -189,6 +172,26 @@ export const SeedCatalog = ({
     location: prefs.location,
     mode,
   });
+
+  // Then the card scrolls into view and glows for 2 s; the page clears the link either way.
+  // Values re-sort the cards when they arrive, so it waits for them unless sorted by name.
+  const settled = !values.isPending || sort === 'name';
+  useEffect(() => {
+    if (!settled) return;
+    // A cleared link resets, so linking the same seed again highlights it again.
+    if (!highlightId) {
+      handled.current = undefined;
+      return;
+    }
+    if (handled.current === highlightId) return;
+    handled.current = highlightId;
+    const card = cards.current.get(highlightId);
+    if (card) {
+      card.scrollIntoView({ block: 'center' });
+      setHighlighted(highlightId);
+    }
+    onHighlighted?.();
+  }, [highlightId, onHighlighted, settled]);
 
   const updatePrefs = (change: Partial<SeedPrefs>) => {
     const next = { ...prefs, ...change };

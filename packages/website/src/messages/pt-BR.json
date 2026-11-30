@@ -944,6 +944,7 @@
     "actions": {
       "addPlanting": "Adicionar plantio",
       "addMachine": "Adicionar máquina"
-    }
+    },
+    "buttonHint": "Buscar…"
   }
 }

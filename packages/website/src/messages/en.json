@@ -944,6 +944,7 @@
     "actions": {
       "addPlanting": "Add planting",
       "addMachine": "Add machine"
-    }
+    },
+    "buttonHint": "Search…"
   }
 }

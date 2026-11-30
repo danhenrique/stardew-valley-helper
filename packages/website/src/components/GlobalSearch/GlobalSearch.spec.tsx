@@ -103,7 +103,7 @@ describe('GlobalSearch', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 
-  it('should not load game data until the palette opens', async () => {
+  it('should not load game data when the palette has never opened', async () => {
     renderSearch();
     await screen.findByLabelText('campo');
     expect(mocks.useFish).not.toHaveBeenCalled();
@@ -166,7 +166,7 @@ describe('GlobalSearch', () => {
     await waitFor(() => expect(dialog()).toBeNull());
   });
 
-  it('should remember the chosen entry in Recentes', async () => {
+  it('should list the chosen entry in Recentes when the palette opens again', async () => {
     renderSearch();
     await screen.findByLabelText('campo');
     await userEvent.keyboard('{Control>}k{/Control}');

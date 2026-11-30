@@ -120,7 +120,7 @@ describe('Sementes route deep link', () => {
     Element.prototype.scrollIntoView = vi.fn();
   });
 
-  it('should show the linked seed and then clear the link', async () => {
+  it('should show the linked seed and clear the link when the URL has its id', async () => {
     mocks.useMe.mockReturnValue({
       data: {
         profile: {

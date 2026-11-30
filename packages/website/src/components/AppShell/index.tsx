@@ -6,6 +6,7 @@ import {
   MenuButton,
   MenuItem,
   MenuItems,
+  useClose,
 } from '@headlessui/react';
 import {
   Bars3Icon,
@@ -14,7 +15,12 @@ import {
 } from '@heroicons/react/24/outline';
 import { useLocation } from '@tanstack/react-router';
 import clsx from 'clsx';
-import type { PropsWithChildren, ReactNode } from 'react';
+import {
+  type PropsWithChildren,
+  type ReactNode,
+  useEffect,
+  useRef,
+} from 'react';
 import { useTranslations } from 'use-intl';
 import { Footer } from '../Footer';
 import { LanguageSwitcher } from '../LanguageSwitcher';
@@ -25,6 +31,17 @@ import { NAV_GROUPS, type NavLink, TODAY_LINK } from './navigation';
 
 // Adapted from Tailwind Plus application-ui-v4/react/application-shells/stacked/01-with-bottom-border.jsx
 // (links grouped in flyout menus, see NavGroupMenu).
+/** Closes the open mobile panel when the page changes from outside it (the search, a link). */
+const CloseOnNavigate = () => {
+  const close = useClose();
+  const { pathname } = useLocation();
+  const openedOn = useRef(pathname);
+  useEffect(() => {
+    if (pathname !== openedOn.current) close();
+  }, [pathname, close]);
+  return null;
+};
+
 const MobileLink = ({
   link,
   isCurrent,
@@ -102,11 +119,12 @@ export const AppShell = ({
                 >
                   {t(TODAY_LINK.key)}
                 </LocaleLink>
-                {NAV_GROUPS.map((group) => (
+                {NAV_GROUPS.map((group, index) => (
                   <NavGroupMenu
                     key={group.key}
                     group={group}
                     isCurrent={isCurrent}
+                    align={index === NAV_GROUPS.length - 1 ? 'right' : 'left'}
                   />
                 ))}
               </div>
@@ -178,6 +196,7 @@ export const AppShell = ({
         )}
 
         <DisclosurePanel className="md:hidden">
+          <CloseOnNavigate />
           <div data-testid="nav-mobile" className="space-y-1 pt-2 pb-3">
             <MobileLink link={TODAY_LINK} isCurrent={isCurrent} />
             {NAV_GROUPS.map((group) => (
