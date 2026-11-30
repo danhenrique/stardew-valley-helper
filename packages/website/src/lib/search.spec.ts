@@ -28,7 +28,7 @@ const hitNames = (groups: ReturnType<typeof searchEntries>) =>
   groups.flatMap((group) => group.hits.map((hit) => hit.name));
 
 describe('searchEntries', () => {
-  it('should match accent-insensitively', () => {
+  it('should find the name when the query has no accents', () => {
     const groups = searchEntries(
       [entry('fish', 'salmon', 'Salmão', 'Salmon')],
       'salmao',
@@ -37,7 +37,7 @@ describe('searchEntries', () => {
     expect(groups[0].hits[0].name).toBe('Salmão');
   });
 
-  it('should match the other language and expose otherName', () => {
+  it('should expose otherName when only the other language matches', () => {
     const entries = [entry('fish', 'tuna', 'Atum', 'Tuna')];
     const viaEnglish = searchEntries(entries, 'tuna', 'pt-BR')[0].hits[0];
     expect(viaEnglish).toMatchObject({ name: 'Atum', otherName: 'Tuna' });
@@ -45,7 +45,7 @@ describe('searchEntries', () => {
     expect(viaPortuguese.otherName).toBeUndefined();
   });
 
-  it('should match every word as a word prefix, hyphens included', () => {
+  it('should match when every query word starts a name word, hyphens included', () => {
     const entries = [entry('fish', 'stonefish', 'Peixe-pedra', 'Stonefish')];
     expect(hitNames(searchEntries(entries, 'peixe ped', 'pt-BR'))).toEqual([
       'Peixe-pedra',
@@ -56,7 +56,7 @@ describe('searchEntries', () => {
     expect(searchEntries(entries, 'eixe', 'pt-BR')).toEqual([]);
   });
 
-  it('should rank exact over starts-with over word-prefix, then kind order', () => {
+  it('should rank exact over starts-with over word-prefix when scores differ, then by kind', () => {
     const entries = [
       entry('fish', 'salmon', 'Salmão', 'Salmon'),
       entry('villager', 'sandy', 'Sandy'),
@@ -85,7 +85,7 @@ describe('searchEntries', () => {
     ]);
   });
 
-  it('should cap 5 per group and 25 in total', () => {
+  it('should cap 5 per group and 25 in total when many entries match', () => {
     const entries = [
       ...Array.from({ length: 7 }, (_, i) =>
         entry('villager', `v${i}`, `A${i}`),
@@ -107,7 +107,7 @@ describe('searchEntries', () => {
     expect(total).toBe(TOTAL_LIMIT);
   });
 
-  it('should treat blank and punctuation-only queries as blank', () => {
+  it('should treat the query as blank when it has no letters or digits', () => {
     expect(isBlankQuery('  ')).toBe(true);
     expect(isBlankQuery('-')).toBe(true);
     expect(isBlankQuery('a')).toBe(false);
@@ -125,7 +125,7 @@ describe('recent searches', () => {
     vi.restoreAllMocks();
   });
 
-  it('should keep recent newest first, unique and capped at 5', () => {
+  it('should keep recent newest first, unique and capped at 5 when entries are pushed', () => {
     let recent: RecentRef[] = [];
     for (const id of ['a', 'b', 'c', 'd', 'e', 'f']) {
       recent = pushRecent(recent, ref(id));
@@ -135,7 +135,7 @@ describe('recent searches', () => {
     expect(recent.map((r) => r.id)).toEqual(['d', 'f', 'e', 'c', 'b']);
   });
 
-  it('should save and load the recent list', () => {
+  it('should load the saved list when it was saved before', () => {
     saveRecent([ref('abigail')]);
     expect(localStorage.getItem('stardew.searchRecent')).toBe(
       '[{"kind":"villager","id":"abigail"}]',
@@ -158,7 +158,7 @@ describe('recent searches', () => {
     expect(() => saveRecent([ref('abigail')])).not.toThrow();
   });
 
-  it('should resolve recent refs and skip unknown ones', () => {
+  it('should skip refs when their entry is no longer loaded', () => {
     const abigail = entry('villager', 'abigail', 'Abigail');
     const tuna = entry('fish', 'tuna', 'Atum', 'Tuna');
     expect(

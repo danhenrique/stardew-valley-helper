@@ -166,7 +166,7 @@ describe('festivalEntries', () => {
 });
 
 describe('actionEntries', () => {
-  it('should build the two add actions with the given names', () => {
+  it('should build the two add actions when given their names', () => {
     const entries = actionEntries({
       addPlanting: { en: 'Add planting', ptBr: 'Adicionar plantio' },
       addMachine: { en: 'Add machine', ptBr: 'Adicionar máquina' },
