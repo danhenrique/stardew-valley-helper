@@ -1,12 +1,20 @@
 """Game data that the generic /game endpoints cannot serve in one call: bundles with their slots and
 the universal gift tastes."""
 
-from stardew_valley_db.entities import BaseModel, Bundle, BundleRequirement, GiftTaste
+from stardew_valley_db.entities import BaseModel, Bundle, BundleRequirement, GiftTaste, Perfection, Recipe
 from stardew_valley_db.entities.relations import UNIVERSAL_GIFTS_PK
 
 from ..game_data import list_folder, localized_name, plain_attributes, to_plain
 from ..init import app, logger, tracer
-from ..models import BundleOut, BundleRequirementOut, LocalizedTextOut, RelationOut
+from ..models import (
+    BundleOut,
+    BundleRequirementOut,
+    IngredientOut,
+    LocalizedTextOut,
+    RecipeKind,
+    RecipeOut,
+    RelationOut,
+)
 from ..ttl_cache import TtlCache
 
 # Game data only changes on a dataset import; one query per bundle is too many for every request.
@@ -84,3 +92,48 @@ def list_universal_gifts() -> list[RelationOut]:
         for model in BaseModel.query(UNIVERSAL_GIFTS_PK, BaseModel.sk.startswith("GIFT#"))
         if isinstance(model, GiftTaste)
     ]
+
+
+def _recipe_ids(kind: RecipeKind) -> list[str]:
+    """The recipes that count for perfection, in the dataset's order (the game's collection order)."""
+    for model in list_folder("perfection"):
+        if not isinstance(model, Perfection):
+            continue
+        for category in to_plain(model.categories) or []:
+            if category.get("id") == kind:
+                return [str(item) for item in category.get("items") or []]
+    return []
+
+
+def _ingredient(entry: dict) -> IngredientOut:
+    return IngredientOut(
+        item=entry.get("item"),
+        category=entry.get("category"),
+        any_of=entry.get("anyOf"),
+        qty=int(entry.get("qty") or 1),
+    )
+
+
+def _load_recipes(kind: RecipeKind) -> list[RecipeOut]:
+    ids = _recipe_ids(kind)
+    found = {
+        model.pk.removeprefix("ITEM#"): model
+        for model in Recipe.batch_get([(f"ITEM#{item_id}", f"RECIPE#{kind}") for item_id in ids])
+        if isinstance(model, Recipe)
+    }
+    return [
+        RecipeOut(
+            id=item_id,
+            ingredients=[_ingredient(entry) for entry in to_plain(found[item_id].ingredients) or []],
+            note=found[item_id].note,
+        )
+        for item_id in ids
+        if item_id in found
+    ]
+
+
+@app.get("/recipes")
+@tracer.capture_method
+def list_recipes(kind: RecipeKind) -> list[RecipeOut]:
+    """Cooking or crafting recipes that count for perfection, with their ingredients, in collection order."""
+    return CACHE.get(f"recipes:{kind}", lambda: _load_recipes(kind), keep=bool)

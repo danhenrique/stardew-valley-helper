@@ -348,3 +348,21 @@ class BundleOut(CamelModel):
     slots_required: int
     quality: str | None = None
     requirements: list[BundleRequirementOut] = Field(default_factory=list)
+
+
+RecipeKind = Literal["cooking", "crafting"]
+
+
+class IngredientOut(CamelModel):
+    """An item, any item of a category, or any of several items (`anyOf`)."""
+
+    item: str | None = None
+    category: str | None = None
+    any_of: list[str] | None = None
+    qty: int = 1
+
+
+class RecipeOut(CamelModel):
+    id: str
+    ingredients: list[IngredientOut] = Field(default_factory=list)
+    note: str | None = None

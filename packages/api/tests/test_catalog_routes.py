@@ -15,3 +15,18 @@ def test_should_return_universal_tastes_as_gift_relations_when_listing_universal
     assert sks == ["GIFT#likes#CATEGORY#test-category", "GIFT#loves#ITEM#test-fruit"]
     likes = next(r for r in relations if r["sk"].startswith("GIFT#likes"))
     assert likes["kind"] == "GiftTaste" and likes["attributes"]["except"] == ["test-dish"]
+
+
+def test_should_return_perfection_recipes_with_ingredients_when_listing_recipes(client):
+    [dish] = client.get("/recipes", params={"kind": "cooking"}).json()
+    assert dish["id"] == "test-dish"
+    assert dish["ingredients"][:2] == [
+        {"item": "test-fruit", "category": None, "anyOf": None, "qty": 2},
+        {"item": None, "category": "test-category", "anyOf": None, "qty": 1},
+    ]
+    [keg] = client.get("/recipes", params={"kind": "crafting"}).json()
+    assert keg["id"] == "test-keg" and keg["ingredients"][1]["anyOf"][0] == "test-fruit"
+
+
+def test_should_return_422_when_recipe_kind_is_unknown(client):
+    assert client.get("/recipes", params={"kind": "smelting"}).status_code == 422

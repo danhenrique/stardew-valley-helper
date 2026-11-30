@@ -18,6 +18,31 @@
    "items": [
     "test-fruit"
    ]
+  },
+  {
+   "id": "cooking",
+   "name": {
+    "en": "Cooking",
+    "pt-BR": "Culinária"
+   },
+   "kind": "checklist",
+   "weight": 10,
+   "items": [
+    "test-dish",
+    "missing-dish"
+   ]
+  },
+  {
+   "id": "crafting",
+   "name": {
+    "en": "Crafting",
+    "pt-BR": "Criação"
+   },
+   "kind": "checklist",
+   "weight": 10,
+   "items": [
+    "test-keg"
+   ]
   }
  ]
 }
