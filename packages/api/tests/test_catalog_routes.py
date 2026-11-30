@@ -2,7 +2,7 @@ def test_should_return_bundle_with_room_and_ordered_slots_when_listing_bundles(c
     [bundle] = client.get("/bundles").json()
     assert bundle["id"] == "test-bundle" and bundle["roomId"] == "pantry"
     assert bundle["roomName"] == {"en": "Pantry", "ptBr": "Copa"}
-    assert bundle["remixed"] is False and bundle["slotsRequired"] == 2 and bundle["quality"] == "gold"
+    assert bundle["remixed"] is False and bundle["slotsRequired"] == 2 and bundle["minQuality"] == "gold"
     assert bundle["requirements"] == [
         {"index": 0, "item": "test-fruit", "qty": 5, "gold": None, "rainOnly": None, "seasons": ["fall"]},
         {"index": 1, "item": None, "qty": None, "gold": 2500, "rainOnly": None, "seasons": None},

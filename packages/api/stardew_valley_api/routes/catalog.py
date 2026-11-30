@@ -54,7 +54,7 @@ def _bundle(bundle: Bundle) -> BundleOut:
         room_name=_room_name(room),
         remixed=bool(bundle.remixed),
         slots_required=int(bundle.slots_required or len(requirements)),
-        quality=bundle.quality,
+        min_quality=bundle.quality,  # type: ignore[arg-type]
         requirements=sorted(requirements, key=lambda r: r.index),
     )
 

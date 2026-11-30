@@ -346,7 +346,7 @@ class BundleOut(CamelModel):
     room_name: LocalizedTextOut | None = None
     remixed: bool
     slots_required: int
-    quality: str | None = None
+    min_quality: Quality | None = None
     requirements: list[BundleRequirementOut] = Field(default_factory=list)
 
 
