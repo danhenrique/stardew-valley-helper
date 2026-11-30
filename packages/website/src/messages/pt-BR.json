@@ -922,6 +922,28 @@
       "seedSeasons": "{seasons}",
       "shopOpen": "Aberta hoje · {hours}",
       "shopClosed": "Fechada hoje"
+    },
+    "button": "Buscar",
+    "placeholder": "Buscar moradores, peixes, sementes, lojas…",
+    "inputLabel": "Buscar no site",
+    "shortcut": "{key} K",
+    "groups": {
+      "recent": "Recentes",
+      "villager": "Moradores",
+      "fish": "Peixes",
+      "seed": "Sementes",
+      "shop": "Lojas",
+      "festival": "Festivais",
+      "page": "Páginas",
+      "action": "Ações"
+    },
+    "empty": "Nada encontrado para “{query}”.",
+    "emptyHint": "Tente o nome em inglês ou em português.",
+    "loading": "Carregando…",
+    "partial": "Alguns resultados não carregaram.",
+    "actions": {
+      "addPlanting": "Adicionar plantio",
+      "addMachine": "Adicionar máquina"
     }
   }
 }
