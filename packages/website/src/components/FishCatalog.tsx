@@ -60,16 +60,28 @@ export const FishSectionList = ({
 export const FishCatalog = ({
   fish,
   initialPrefs,
+  selectedId,
+  onSelectedChange,
 }: {
   fish: FishOut[];
   initialPrefs: FishPrefs;
+  /** Fish whose drawer is open; with `onSelectedChange` the selection is controlled (the URL). */
+  selectedId?: string;
+  onSelectedChange?: (id: string | undefined) => void;
 }) => {
   const labels = useLabels();
   const t = useTranslations('fish');
   const searchId = useId();
   const [prefs, setPrefs] = useState<FishPrefs>(initialPrefs);
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<FishOut | null>(null);
+  const [ownSelected, setOwnSelected] = useState<FishOut | null>(null);
+  const controlled = onSelectedChange !== undefined;
+  // The drawer does not depend on the filters, so a linked fish opens even when hidden.
+  const selected = controlled
+    ? (fish.find((f) => f.id === selectedId) ?? null)
+    : ownSelected;
+  const select = (next: FishOut | null) =>
+    controlled ? onSelectedChange(next?.id) : setOwnSelected(next);
 
   const updatePrefs = (change: Partial<FishPrefs>) => {
     const next = { ...prefs, ...change };
@@ -127,9 +139,9 @@ export const FishCatalog = ({
       {sections.length === 0 ? (
         <p className="text-sm text-gray-500 dark:text-gray-400">{t('empty')}</p>
       ) : (
-        <FishSectionList sections={sections} onSelect={setSelected} />
+        <FishSectionList sections={sections} onSelect={select} />
       )}
-      <FishDrawer fish={selected} onClose={() => setSelected(null)} />
+      <FishDrawer fish={selected} onClose={() => select(null)} />
     </div>
   );
 };

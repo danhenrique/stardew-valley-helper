@@ -1,6 +1,10 @@
 import type { PlantableOut } from '../generated/stardew-valley-api/types.gen';
 import { textOf } from './messageText.spec-helpers';
-import { describePlantable, filterPlantables } from './plantables';
+import {
+  describePlantable,
+  filterPlantables,
+  seasonShowing,
+} from './plantables';
 
 const STRAWBERRY: PlantableOut = {
   id: 'strawberry-seeds',
@@ -55,5 +59,27 @@ describe('describePlantable', () => {
 
   it('should show maturity days when plantable is a fruit tree', () => {
     expect(textOf(describePlantable(APPLE))).toBe('Outono · árvore: 28 dias');
+  });
+});
+
+describe('seasonShowing', () => {
+  it('should switch to the crop season when the farm shows another season', () => {
+    expect(seasonShowing(MELON, 'spring', 'farm')).toBe('summer');
+  });
+
+  it('should keep the season when the location is not the farm', () => {
+    expect(seasonShowing(MELON, 'spring', 'greenhouse')).toBe('spring');
+  });
+
+  it('should keep the season when the plantable is a fruit tree', () => {
+    expect(seasonShowing(APPLE, 'spring', 'farm')).toBe('spring');
+  });
+
+  it('should keep all seasons when all are shown', () => {
+    expect(seasonShowing(MELON, 'all', 'farm')).toBe('all');
+  });
+
+  it('should keep the season when the crop already grows in it', () => {
+    expect(seasonShowing(STRAWBERRY, 'spring', 'farm')).toBe('spring');
   });
 });

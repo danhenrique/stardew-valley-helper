@@ -155,6 +155,7 @@ describe('message files', () => {
         'shops',
         'villagers',
         'progress',
+        'search',
         'labels',
         'errors',
         'notFound',

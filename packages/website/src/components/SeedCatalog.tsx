@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 import type {
   PlantableOut,
@@ -8,7 +8,11 @@ import type {
 } from '../generated/stardew-valley-api/types.gen';
 import { useSeedValues } from '../hooks/useGameData';
 import { hasIcon } from '../lib/icons';
-import { describePlantable, filterPlantables } from '../lib/plantables';
+import {
+  describePlantable,
+  filterPlantables,
+  seasonShowing,
+} from '../lib/plantables';
 import {
   buildSeedRows,
   FERTILIZER_OPTIONS,
@@ -57,6 +61,9 @@ type SeedCatalogProps = {
   currentDay: number;
   agriculturist: boolean;
   artisan: boolean;
+  /** Seed to show and highlight once (from a `?id=` link); `onHighlighted` lets the page clear it. */
+  highlightId?: string;
+  onHighlighted?: () => void;
 };
 
 const SeedValue = ({
@@ -119,6 +126,8 @@ export const SeedCatalog = ({
   currentDay,
   agriculturist,
   artisan,
+  highlightId,
+  onHighlighted,
 }: SeedCatalogProps) => {
   const labels = useLabels();
   const t = useTranslations('seeds');
@@ -127,6 +136,23 @@ export const SeedCatalog = ({
   const [season, setSeason] = useState<SeasonOrAll>(initialSeason);
   const [period, setPeriod] = useState<Period>('today');
   const [prefs, setPrefs] = useState<SeedPrefs>(loadSeedPrefs);
+  const [highlighted, setHighlighted] = useState<string | null>(null);
+  const cards = useRef(new Map<string, HTMLLIElement>());
+  const handled = useRef<string | undefined>(undefined);
+
+  // A new link switches to a season that lists the seed, before the cards render.
+  const [linked, setLinked] = useState<string | undefined>(undefined);
+  if (highlightId !== linked) {
+    setLinked(highlightId);
+    const target = plantables.find((p) => p.id === highlightId);
+    if (target) setSeason(seasonShowing(target, season, prefs.location));
+  }
+
+  useEffect(() => {
+    if (!highlighted) return;
+    const timer = setTimeout(() => setHighlighted(null), 2000);
+    return () => clearTimeout(timer);
+  }, [highlighted]);
 
   const onFarm = prefs.location === 'farm';
   const farmSeason = onFarm && season !== 'all' ? season : undefined;
@@ -146,6 +172,26 @@ export const SeedCatalog = ({
     location: prefs.location,
     mode,
   });
+
+  // Then the card scrolls into view and glows for 2 s; the page clears the link either way.
+  // Values re-sort the cards when they arrive, so it waits for them unless sorted by name.
+  const settled = !values.isPending || sort === 'name';
+  useEffect(() => {
+    if (!settled) return;
+    // A cleared link resets, so linking the same seed again highlights it again.
+    if (!highlightId) {
+      handled.current = undefined;
+      return;
+    }
+    if (handled.current === highlightId) return;
+    handled.current = highlightId;
+    const card = cards.current.get(highlightId);
+    if (card) {
+      card.scrollIntoView({ block: 'center' });
+      setHighlighted(highlightId);
+    }
+    onHighlighted?.();
+  }, [highlightId, onHighlighted, settled]);
 
   const updatePrefs = (change: Partial<SeedPrefs>) => {
     const next = { ...prefs, ...change };
@@ -233,7 +279,15 @@ export const SeedCatalog = ({
         {rows.map(({ plantable, name, value }) => (
           <li
             key={plantable.id}
-            className="col-span-1 flex rounded-md shadow-xs dark:shadow-none"
+            ref={(card) => {
+              if (card) cards.current.set(plantable.id, card);
+              else cards.current.delete(plantable.id);
+            }}
+            className={clsx(
+              highlighted === plantable.id &&
+                'ring-2 ring-green-600 ring-offset-2 dark:ring-green-500 dark:ring-offset-gray-900',
+              'col-span-1 flex rounded-md shadow-xs transition-shadow duration-500 dark:shadow-none',
+            )}
           >
             <div
               className={clsx(

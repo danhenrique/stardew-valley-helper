@@ -5,6 +5,7 @@ import type {
 } from '../generated/stardew-valley-api/types.gen';
 import { LOCALES, localizedText } from './locale';
 import { type MessageRef, message } from './message';
+import { foldText } from './text';
 
 export type FishWeatherFilter = 'all' | 'sun' | 'rain';
 export type FishKindFilter = 'all' | 'rod' | 'crab-pot' | 'special';
@@ -51,10 +52,6 @@ const MINUTES_PER_DAY = 1440;
 const BAR_START = 360;
 const BAR_END = 1560;
 
-/** Lowercase without diacritics, so a query typed without them still finds the name. */
-const fold = (value: string) =>
-  value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
-
 /** Every name of a fish, so the search matches both languages. */
 const fishNames = (fish: FishOut) =>
   LOCALES.map((locale) => localizedText(fish.name, locale) ?? fish.id);
@@ -74,13 +71,13 @@ export const filterFish = (
   fish: FishOut[],
   { season, weather, kind, query }: FishFilters,
 ): FishOut[] => {
-  const needle = fold(query);
+  const needle = foldText(query);
   return fish.filter(
     (f) =>
       f.seasons.includes(season) &&
       matchesWeather(f, weather) &&
       matchesKind(f, kind) &&
-      (!needle || fishNames(f).some((name) => fold(name).includes(needle))),
+      (!needle || fishNames(f).some((name) => foldText(name).includes(needle))),
   );
 };
 

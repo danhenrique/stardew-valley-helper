@@ -1,5 +1,5 @@
 import type React from 'react';
-import { localeFromPathname, type Locale } from '../lib/locale';
+import { type Locale, localeFromPathname } from '../lib/locale';
 import { SkeletonPage } from './Skeleton';
 
 /**

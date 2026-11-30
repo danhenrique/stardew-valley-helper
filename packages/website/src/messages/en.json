@@ -43,8 +43,8 @@
   },
   "nav": {
     "today": "Today",
-    "farming": "Farming",
-    "farm": "Farm",
+    "farming": "Crops & machines",
+    "farm": "Farm planner",
     "seeds": "Seeds",
     "fish": "Fish",
     "villagers": "Villagers",
@@ -75,6 +75,21 @@
       "boat": "Boat to Ginger Island repaired",
       "boatHint": "Willy's Fish Shop opens at 8:00",
       "loading": "Loading the game date..."
+    },
+    "groups": {
+      "myFarm": "My farm",
+      "guide": "Guide"
+    },
+    "descriptions": {
+      "today": "What to do in the game today",
+      "farming": "Your crops and machines in progress",
+      "farm": "Lay out your farm",
+      "progress": "Bundles, museum, recipes and achievements",
+      "calendar": "Festivals, birthdays and deadlines",
+      "seeds": "Which seed pays the most",
+      "fish": "Where and when to catch each fish",
+      "villagers": "Gifts and birthdays",
+      "shops": "Hours and catalogs"
     }
   },
   "theme": {
@@ -898,5 +913,38 @@
   },
   "notFound": {
     "title": "Page not found"
+  },
+  "search": {
+    "detail": {
+      "birthday": "Birthday: {date}",
+      "fish": "{seasons} · {location}",
+      "seed": "{seasons} · {days, plural, one {# day} other {# days}}",
+      "seedSeasons": "{seasons}",
+      "shopOpen": "Open today · {hours}",
+      "shopClosed": "Closed today"
+    },
+    "button": "Search",
+    "placeholder": "Search villagers, fish, seeds, shops…",
+    "inputLabel": "Search the site",
+    "shortcut": "{key} K",
+    "groups": {
+      "recent": "Recent",
+      "villager": "Villagers",
+      "fish": "Fish",
+      "seed": "Seeds",
+      "shop": "Shops",
+      "festival": "Festivals",
+      "page": "Pages",
+      "action": "Actions"
+    },
+    "empty": "Nothing found for “{query}”.",
+    "emptyHint": "Try the English or Portuguese name.",
+    "loading": "Loading…",
+    "partial": "Some results did not load.",
+    "actions": {
+      "addPlanting": "Add planting",
+      "addMachine": "Add machine"
+    },
+    "buttonHint": "Search…"
   }
 }

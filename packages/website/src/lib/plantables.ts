@@ -43,3 +43,20 @@ export const describePlantable = (plantable: PlantableOut): MessageRef => {
         days: plantable.growthDays ?? 0,
       });
 };
+
+/**
+ * The season tab that lists `plantable`: on the farm a crop is only listed in its seasons, so
+ * another season switches to its first one. Fruit trees, other locations and "all" list it already.
+ */
+export const seasonShowing = (
+  plantable: PlantableOut,
+  selected: Season | 'all',
+  location: Location,
+): Season | 'all' =>
+  location === 'farm' &&
+  plantable.kind !== 'fruit_tree' &&
+  selected !== 'all' &&
+  plantable.seasons.length > 0 &&
+  !plantable.seasons.includes(selected)
+    ? plantable.seasons[0]
+    : selected;

@@ -54,6 +54,62 @@ describe('FishCatalog', () => {
   });
 });
 
+describe('FishCatalog with a controlled selection', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('should open the drawer for selectedId even when the filters hide the fish', async () => {
+    renderWithIntl(
+      <FishCatalog
+        fish={FISH}
+        initialPrefs={PREFS}
+        selectedId="test-two-windows"
+        onSelectedChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.queryByRole('button', { name: /Duas Janelas/ }),
+    ).not.toBeInTheDocument();
+    const drawer = await screen.findByRole('dialog');
+    expect(within(drawer).getByText('Duas Janelas')).toBeInTheDocument();
+  });
+
+  it('should report the clicked fish and the closed drawer when the player acts', async () => {
+    const onSelectedChange = vi.fn();
+    const { rerender } = renderWithIntl(
+      <FishCatalog
+        fish={FISH}
+        initialPrefs={PREFS}
+        onSelectedChange={onSelectedChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Lenda Teste/ }));
+    expect(onSelectedChange).toHaveBeenLastCalledWith('test-legend-rain');
+    rerender(
+      <FishCatalog
+        fish={FISH}
+        initialPrefs={PREFS}
+        selectedId="test-legend-rain"
+        onSelectedChange={onSelectedChange}
+      />,
+    );
+    await screen.findByRole('dialog');
+    await userEvent.keyboard('{Escape}');
+    expect(onSelectedChange).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('should open nothing when selectedId is unknown', () => {
+    renderWithIntl(
+      <FishCatalog
+        fish={FISH}
+        initialPrefs={PREFS}
+        selectedId="nope"
+        onSelectedChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
 describe('FishCatalog in English', () => {
   beforeEach(() => localStorage.clear());
 

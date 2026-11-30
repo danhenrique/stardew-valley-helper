@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { iconUrl } from '../lib/icons';
@@ -648,5 +648,100 @@ describe('SeedCatalog in English', () => {
     expect(
       screen.getByRole('button', { name: 'Show prices' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('SeedCatalog highlight', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    mocks.useSeedValues.mockReturnValue(loaded);
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const melonCard = () =>
+    screen.getByText('Sementes de Melão').closest('li') as HTMLElement;
+
+  it('should switch to the seed season and highlight the card when highlightId is given', () => {
+    const onHighlighted = vi.fn();
+    renderCatalog({ highlightId: 'test-melon-seeds', onHighlighted });
+    expect(screen.getByRole('button', { name: 'Verão' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(melonCard()).toHaveClass('ring-2');
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({
+      block: 'center',
+    });
+    expect(onHighlighted).toHaveBeenCalledOnce();
+  });
+
+  it('should drop the highlight when 2 seconds pass', () => {
+    vi.useFakeTimers();
+    renderCatalog({ highlightId: 'test-melon-seeds', onHighlighted: vi.fn() });
+    expect(melonCard()).toHaveClass('ring-2');
+    act(() => vi.advanceTimersByTime(2000));
+    expect(melonCard()).not.toHaveClass('ring-2');
+  });
+
+  it('should highlight again when the same seed is linked after the link was cleared', () => {
+    const onHighlighted = vi.fn();
+    const props = {
+      plantables: PLANTABLES,
+      initialSeason: 'spring',
+      currentSeason: 'spring',
+      currentDay: 10,
+      agriculturist: false,
+      artisan: false,
+      onHighlighted,
+    } as const;
+    const { rerender } = renderWithIntl(
+      <SeedCatalog {...props} highlightId="test-melon-seeds" />,
+    );
+    rerender(<SeedCatalog {...props} />);
+    rerender(<SeedCatalog {...props} highlightId="test-melon-seeds" />);
+    expect(onHighlighted).toHaveBeenCalledTimes(2);
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(2);
+  });
+
+  it('should wait for the values before scrolling when they load after the first render', () => {
+    const onHighlighted = vi.fn();
+    mocks.useSeedValues.mockReturnValue({
+      data: undefined,
+      isPending: true,
+      isError: false,
+    });
+    const props = {
+      plantables: PLANTABLES,
+      initialSeason: 'spring',
+      currentSeason: 'spring',
+      currentDay: 10,
+      agriculturist: false,
+      artisan: false,
+      highlightId: 'test-melon-seeds',
+      onHighlighted,
+    } as const;
+    const { rerender } = renderWithIntl(<SeedCatalog {...props} />);
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    expect(onHighlighted).not.toHaveBeenCalled();
+    mocks.useSeedValues.mockReturnValue(loaded);
+    rerender(<SeedCatalog {...props} />);
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+    expect(melonCard()).toHaveClass('ring-2');
+    expect(onHighlighted).toHaveBeenCalledOnce();
+  });
+
+  it('should only call onHighlighted when the id is unknown', () => {
+    const onHighlighted = vi.fn();
+    renderCatalog({ highlightId: 'nope', onHighlighted });
+    expect(screen.getByRole('button', { name: 'Primavera' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    expect(onHighlighted).toHaveBeenCalledOnce();
   });
 });

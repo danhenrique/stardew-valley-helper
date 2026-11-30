@@ -6,6 +6,7 @@ import {
 import { useAuth } from 'react-oidc-context';
 import { AppShell } from '../components/AppShell';
 import { GameDayNavContainer } from '../components/GameDayNavContainer';
+import { GlobalSearch } from '../components/GlobalSearch';
 import { NotFoundPage } from '../components/NotFoundPage';
 import { NotificationsProvider } from '../components/Notifications';
 import { RouteIntlProvider } from '../components/RouteIntlProvider';
@@ -41,6 +42,7 @@ const RootLayout = () => {
           userName={typeof userName === 'string' ? userName : undefined}
           onSignOut={signOut}
           dayNav={<GameDayNavContainer />}
+          search={<GlobalSearch />}
         >
           <Outlet />
         </AppShell>

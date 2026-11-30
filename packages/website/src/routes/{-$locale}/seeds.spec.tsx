@@ -1,8 +1,8 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import { expectLoading } from '../../components/expectLoading';
 import { renderWithRouter } from '../../components/renderWithRouter';
 import { PLANTABLES } from '../../components/testData';
-import { Route } from './seeds';
+import { parseSeedSearch, Route } from './seeds';
 
 const mocks = vi.hoisted(() => ({
   useMe: vi.fn(),
@@ -111,5 +111,51 @@ describe('Seeds route in English', () => {
     expect(
       await screen.findByText('Could not load the seeds. Reload the page.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('Sementes route deep link', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  it('should show the linked seed and clear the link when the URL has its id', async () => {
+    mocks.useMe.mockReturnValue({
+      data: {
+        profile: {
+          currentDate: { year: 1, season: 'spring', day: 5 },
+          agriculturist: false,
+          artisan: false,
+        },
+      },
+      isPending: false,
+    });
+    mocks.usePlantables.mockReturnValue({
+      data: PLANTABLES,
+      isPending: false,
+      isError: false,
+    });
+    mocks.useSeedValues.mockReturnValue({
+      data: [],
+      isPending: false,
+      isError: false,
+    });
+    const router = renderWithRouter(null, {
+      initialPath: '/seeds?id=test-melon-seeds',
+      pages: [{ path: '/{-$locale}/seeds', component: Page }],
+    });
+    expect(await screen.findByText('Sementes de Melão')).toBeInTheDocument();
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    await waitFor(() => expect(router.state.location.href).toBe('/seeds'));
+  });
+
+  it('should keep only a non-empty string id when parsing the search', () => {
+    expect(parseSeedSearch({ id: 'test-melon-seeds' })).toEqual({
+      id: 'test-melon-seeds',
+    });
+    expect(parseSeedSearch({ id: '' })).toEqual({});
+    expect(parseSeedSearch({ id: 1 })).toEqual({});
+    expect(parseSeedSearch({})).toEqual({});
   });
 });
