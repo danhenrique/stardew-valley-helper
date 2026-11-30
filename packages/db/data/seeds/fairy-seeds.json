@@ -20,7 +20,8 @@
     "regrowDays": null,
     "lastPlantingDay": 16,
     "averageExtraYield": 0,
-    "produce": "fairy-rose"
+    "produce": "fairy-rose",
+    "seedPrice": 200
   },
   "soldAt": [
     {

@@ -14,7 +14,8 @@
     "regrowDays": null,
     "lastPlantingDay": 20,
     "averageExtraYield": 0,
-    "produce": "summer-spangle"
+    "produce": "summer-spangle",
+    "seedPrice": 50
   },
   "soldAt": [
     {

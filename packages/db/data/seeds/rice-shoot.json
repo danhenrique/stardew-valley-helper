@@ -14,7 +14,8 @@
     "regrowDays": null,
     "lastPlantingDay": 20,
     "averageExtraYield": 0.11,
-    "produce": "unmilled-rice"
+    "produce": "unmilled-rice",
+    "seedPrice": 40
   },
   "soldAt": [
     {

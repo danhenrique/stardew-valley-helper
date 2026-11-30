@@ -20,7 +20,8 @@
     "regrowDays": null,
     "lastPlantingDay": 21,
     "averageExtraYield": 0,
-    "produce": "blue-jazz"
+    "produce": "blue-jazz",
+    "seedPrice": 30
   },
   "soldAt": [
     {

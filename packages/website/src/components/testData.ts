@@ -43,14 +43,17 @@ export const PLANTABLES: PlantableOut[] = [
   },
 ];
 
-/** Values of the spring PLANTABLES: berry has gold, flower does not mature, the sapling has none. */
+/** Values of the spring PLANTABLES: berry has a profit, flower does not mature, the sapling has none. */
 export const SEED_VALUES: SeedValueOut[] = [
   {
     id: 'test-berry-seeds',
     harvests: 4,
     days: 28,
-    goldTotal: 440,
-    goldPerDayTenths: 157,
+    plantings: 1,
+    seedPrice: 100,
+    seedCost: 100,
+    profitTotal: 440,
+    profitPerDayTenths: 157,
     willNotMature: false,
     approximate: false,
   },
@@ -58,8 +61,11 @@ export const SEED_VALUES: SeedValueOut[] = [
     id: 'test-flower-seeds',
     harvests: 0,
     days: 19,
-    goldTotal: 0,
-    goldPerDayTenths: 0,
+    plantings: 0,
+    seedPrice: 30,
+    seedCost: 0,
+    profitTotal: 0,
+    profitPerDayTenths: 0,
     willNotMature: true,
     approximate: false,
   },

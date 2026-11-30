@@ -22,7 +22,8 @@
     "regrowDays": 4,
     "lastPlantingDay": null,
     "averageExtraYield": 0,
-    "produce": "corn"
+    "produce": "corn",
+    "seedPrice": 150
   },
   "soldAt": [
     {

@@ -21,7 +21,8 @@
     "regrowDays": 4,
     "lastPlantingDay": 17,
     "averageExtraYield": 0.05,
-    "produce": "tomato"
+    "produce": "tomato",
+    "seedPrice": 50
   },
   "soldAt": [
     {

@@ -7,6 +7,7 @@
   },
   "nameVerified": true,
   "crop": {
+    "seedPrice": 100,
     "seasons": [
       "spring"
     ],

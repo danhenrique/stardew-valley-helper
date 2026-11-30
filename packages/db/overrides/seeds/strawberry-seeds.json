@@ -1,0 +1,7 @@
+{
+  "id": "strawberry-seeds",
+  "type": "seeds",
+  "crop": {
+    "seedPrice": 100
+  }
+}

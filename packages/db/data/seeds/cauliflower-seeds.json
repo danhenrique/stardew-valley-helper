@@ -20,7 +20,8 @@
     "regrowDays": null,
     "lastPlantingDay": 16,
     "averageExtraYield": 0,
-    "produce": "cauliflower"
+    "produce": "cauliflower",
+    "seedPrice": 80
   },
   "soldAt": [
     {

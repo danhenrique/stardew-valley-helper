@@ -21,7 +21,8 @@
     "regrowDays": 3,
     "lastPlantingDay": 18,
     "averageExtraYield": 0,
-    "produce": "green-bean"
+    "produce": "green-bean",
+    "seedPrice": 60
   },
   "soldAt": [
     {

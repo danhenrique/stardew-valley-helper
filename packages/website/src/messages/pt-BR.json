@@ -412,7 +412,7 @@
   },
   "seeds": {
     "goldPerDay": "{gold} g/dia",
-    "goldTotal": "{gold} g · {harvests, plural, =1 {# colheita} other {# colheitas}}",
+    "goldTotal": "{gold} g · {harvests, plural, =1 {# colheita} other {# colheitas}} em {days} dias",
     "goldPerHarvest": "{gold} g por colheita · {cycle, plural, =1 {todo dia} other {a cada # dias}}",
     "title": "Sementes",
     "loading": "Carregando sementes...",
@@ -424,7 +424,7 @@
     "fertilizer": "Fertilizante",
     "farmingLevel": "Nível de Agricultura",
     "sortBy": "Ordenar por",
-    "machinesNote": "Jarra e barril supõem máquinas suficientes para toda a colheita.",
+    "machinesNote": "Lucro = venda − sementes (sem fertilizante). Jarra e barril supõem máquinas suficientes para toda a colheita; o ganho por máquina compara com a venda direta e vale quando há poucas máquinas.",
     "calcError": "Não foi possível calcular os valores.",
     "willNotMature": "Não amadurece a tempo",
     "pricesByQuality": "Preços por qualidade",
@@ -447,7 +447,17 @@
       "beer": "Cerveja",
       "green-tea": "Chá Verde",
       "coffee": "Café"
-    }
+    },
+    "goldPerCycle": "{gold} g · {harvests} colheitas a cada {cycle} dias",
+    "machineProductDays": "{machine} · {product} {price}g · {days, plural, =1 {# dia} other {# dias}}",
+    "machineUse": "≈{machines} {machine}/pé · {gain} g/dia por {machine}",
+    "machineUnit": {
+      "jar": "jarra",
+      "keg": "barril"
+    },
+    "seedCost": "Sementes −{cost}g · {plantings, plural, =1 {# semente} other {# sementes}} de {price}g",
+    "seedRegrows": "Semente {price}g · rebrota, sem custo por ciclo",
+    "seedNoPrice": "Semente sem preço em loja · custo não descontado"
   },
   "fish": {
     "title": "Peixes",
@@ -755,9 +765,9 @@
       "hyper-speed-gro": "Hiper Solo Foliar"
     },
     "seedSort": {
-      "goldPerDay": "Ouro/dia · venda direta",
-      "bestPerDay": "Ouro/dia · melhor destino",
-      "goldTotal": "Ouro no período",
+      "goldPerDay": "Lucro/dia · venda direta",
+      "bestPerDay": "Lucro/dia · melhor destino",
+      "goldTotal": "Lucro no período",
       "name": "Nome"
     },
     "dotJoin": "{first} · {second}"

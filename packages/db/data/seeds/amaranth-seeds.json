@@ -20,7 +20,8 @@
     "regrowDays": null,
     "lastPlantingDay": 21,
     "averageExtraYield": 0,
-    "produce": "amaranth"
+    "produce": "amaranth",
+    "seedPrice": 70
   },
   "soldAt": [
     {

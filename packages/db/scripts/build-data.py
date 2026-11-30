@@ -694,6 +694,17 @@ for (f, i), e in ENT.items():
     if gt:
         for t in gt: gt[t] = sorted(set(gt[t]))
 
+def cheapest_gold_price(sold_at):
+    """Cheapest plain gold price in `soldAt` (barter and other currencies excluded); None when none."""
+    prices = [s["price"] for s in sold_at
+              if s.get("price") and "materials" not in s and "currency" not in s]
+    return min(prices) if prices else None
+
+for (f, i), e in ENT.items():
+    if f == "seeds" and e.get("crop"):
+        price = cheapest_gold_price(e.get("soldAt", []))
+        if price is not None: e["crop"]["seedPrice"] = price
+
 for (f, i), e in ENT.items():
     if f == "buildings" and "construction" in e: e.pop("soldAt", None)
     c = e.get("construction")

@@ -90,6 +90,11 @@ def test_should_create_item_with_crop_and_produces_when_converting_seed(result):
     assert by_key(result, "ITEM#test-seed", "PRODUCES#ITEM#test-fruit").via == "crop"
 
 
+def test_should_keep_the_seed_price_when_converting_crop(result):
+    assert by_key(result, "ITEM#test-seed", "ITEM").crop.seed_price == 100
+    assert by_key(result, "ITEM#test-flat-seed", "ITEM").crop.seed_price is None
+
+
 def test_should_keep_item_without_crop_when_converting_acorn_like_seed(result):
     assert by_key(result, "ITEM#test-acorn", "ITEM").crop is None
 

@@ -21,7 +21,8 @@
     "regrowDays": 1,
     "lastPlantingDay": 17,
     "averageExtraYield": 0,
-    "produce": "hops"
+    "produce": "hops",
+    "seedPrice": 60
   },
   "soldAt": [
     {

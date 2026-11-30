@@ -20,7 +20,8 @@
     "regrowDays": null,
     "lastPlantingDay": 18,
     "averageExtraYield": 0,
-    "produce": "yam"
+    "produce": "yam",
+    "seedPrice": 60
   },
   "soldAt": [
     {

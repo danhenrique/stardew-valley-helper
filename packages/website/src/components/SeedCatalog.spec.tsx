@@ -190,7 +190,7 @@ describe('SeedCatalog', () => {
     expect(card).not.toBeNull();
     expect(within(card as HTMLElement).getByText('15,7 g/dia')).toBeVisible();
     expect(
-      within(card as HTMLElement).getByText('440 g · 4 colheitas'),
+      within(card as HTMLElement).getByText('440 g · 4 colheitas em 28 dias'),
     ).toBeVisible();
   });
 
@@ -210,7 +210,7 @@ describe('SeedCatalog', () => {
     expect(card).not.toBeNull();
     expect(within(card as HTMLElement).getByText('15.7g/day')).toBeVisible();
     expect(
-      within(card as HTMLElement).getByText('440g · 4 harvests'),
+      within(card as HTMLElement).getByText('440g · 4 harvests in 28 days'),
     ).toBeVisible();
   });
 
@@ -274,10 +274,8 @@ describe('SeedCatalog', () => {
         {
           ...SEED_VALUES[0],
           prices: { normal: 120, silver: 150, gold: 180, iridium: 240 },
-          jar: { item: 'jelly', price: 290 },
-          keg: { item: 'wine', price: 360 },
-          jarGoldPerDayTenths: 414,
-          kegGoldPerDayTenths: 514,
+          jar: { item: 'jelly', price: 290, profitPerDayTenths: 414 },
+          keg: { item: 'wine', price: 360, profitPerDayTenths: 514 },
         },
         SEED_VALUES[1],
       ],
@@ -306,8 +304,6 @@ describe('SeedCatalog', () => {
           prices: { normal: 30, silver: 37, gold: 45, iridium: 60 },
           jar: null,
           keg: null,
-          jarGoldPerDayTenths: null,
-          kegGoldPerDayTenths: null,
         },
         SEED_VALUES[1],
       ],
@@ -348,21 +344,114 @@ describe('SeedCatalog', () => {
     );
   });
 
-  it('should say jar and keg assume enough machines', () => {
+  it('should say profit subtracts seeds and jar and keg assume enough machines', () => {
     renderCatalog();
     expect(
       screen.getByText(
-        'Jarra e barril supõem máquinas suficientes para toda a colheita.',
+        'Lucro = venda − sementes (sem fertilizante). Jarra e barril supõem máquinas suficientes para toda a colheita; o ganho por máquina compara com a venda direta e vale quando há poucas máquinas.',
       ),
     ).toBeInTheDocument();
   });
 
+  it('should show the seed cost, the processing days and the machines each tile keeps busy', () => {
+    mocks.useSeedValues.mockReturnValue({
+      ...loaded,
+      data: [
+        {
+          ...SEED_VALUES[0],
+          plantings: 2,
+          seedPrice: 400,
+          seedCost: 800,
+          prices: { normal: 750, silver: 937, gold: 1125, iridium: 1500 },
+          jar: {
+            item: 'jelly',
+            price: 1550,
+            profitPerDayTenths: 821,
+            processingDays: 3,
+            machinesPerTileTenths: 2,
+            gainPerMachineDayTenths: 2642,
+          },
+          keg: {
+            item: 'wine',
+            price: 2250,
+            profitPerDayTenths: 1321,
+            processingDays: 7,
+            machinesPerTileTenths: 5,
+            gainPerMachineDayTenths: 2132,
+          },
+        },
+        SEED_VALUES[1],
+      ],
+    });
+    renderCatalog();
+    const card = screen
+      .getByText('Sementes de Fruta')
+      .closest('li') as HTMLElement;
+    expect(
+      within(card).getByText('Sementes −800g · 2 sementes de 400g'),
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByText('Jarra · Geleia 1550g · 3 dias'),
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByText('≈0,2 jarra/pé · +264,2 g/dia por jarra'),
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByText('Barril · Vinho 2250g · 7 dias'),
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByText('≈0,5 barril/pé · +213,2 g/dia por barril'),
+    ).toBeInTheDocument();
+  });
+
+  it('should show a negative profit in red when seeds cost more than the harvest', () => {
+    mocks.useSeedValues.mockReturnValue({
+      ...loaded,
+      data: [
+        { ...SEED_VALUES[0], profitTotal: -345, profitPerDayTenths: -123 },
+        SEED_VALUES[1],
+      ],
+    });
+    renderCatalog();
+    const card = screen
+      .getByText('Sementes de Fruta')
+      .closest('li') as HTMLElement;
+    expect(within(card).getByText('-12,3 g/dia')).toHaveClass('text-red-700');
+  });
+
+  it('should tell the harvests of a cycle when tea is continuous', async () => {
+    mocks.useSeedValues.mockReturnValue({
+      ...loaded,
+      data: [
+        {
+          ...SEED_VALUES[0],
+          harvests: 7,
+          days: 28,
+          plantings: 0,
+          seedPrice: null,
+          seedCost: 0,
+          profitTotal: 350,
+          profitPerDayTenths: 125,
+          cycleDays: 28,
+        },
+      ],
+    });
+    renderCatalog();
+    await userEvent.click(screen.getByRole('button', { name: 'Estufa' }));
+    const card = screen
+      .getByText('Sementes de Fruta')
+      .closest('li') as HTMLElement;
+    expect(
+      within(card).getByText('350 g · 7 colheitas a cada 28 dias'),
+    ).toBeVisible();
+  });
+
   it('should sort by the best gold per day when chosen', async () => {
     renderCatalog();
-    await choose('Ordenar por', 'Ouro/dia · melhor destino');
+    await choose('Ordenar por', 'Lucro/dia · melhor destino');
     expect(
       screen.getByRole('button', { name: /^Ordenar por/ }),
-    ).toHaveTextContent('Ouro/dia · melhor destino');
+    ).toHaveTextContent('Lucro/dia · melhor destino');
   });
 
   it('should name green tea from the keg', () => {
@@ -372,8 +461,7 @@ describe('SeedCatalog', () => {
         {
           ...SEED_VALUES[0],
           prices: { normal: 50, silver: 62, gold: 75, iridium: 100 },
-          keg: { item: 'green-tea', price: 100 },
-          kegGoldPerDayTenths: 10,
+          keg: { item: 'green-tea', price: 100, profitPerDayTenths: 10 },
         },
         SEED_VALUES[1],
       ],
@@ -389,8 +477,7 @@ describe('SeedCatalog', () => {
         {
           ...SEED_VALUES[0],
           prices: { normal: 15, silver: 18, gold: 22, iridium: 30 },
-          keg: { item: 'coffee', price: 30 },
-          kegGoldPerDayTenths: 10,
+          keg: { item: 'coffee', price: 30, profitPerDayTenths: 10 },
         },
         SEED_VALUES[1],
       ],
@@ -458,8 +545,8 @@ describe('SeedCatalog', () => {
           ...SEED_VALUES[0],
           harvests: 1,
           days: 4,
-          goldTotal: 124,
-          goldPerDayTenths: 309,
+          profitTotal: 124,
+          profitPerDayTenths: 309,
           cycleDays: 4,
         },
       ],
@@ -475,16 +562,16 @@ describe('SeedCatalog', () => {
     ).toBeVisible();
   });
 
-  it('should drop "Ouro no período" from the sort when continuous', async () => {
+  it('should drop "Lucro no período" from the sort when continuous', async () => {
     renderCatalog();
-    await choose('Ordenar por', 'Ouro no período');
+    await choose('Ordenar por', 'Lucro no período');
     await userEvent.click(screen.getByRole('button', { name: 'Estufa' }));
     expect(
       screen.getByRole('button', { name: /^Ordenar por/ }),
-    ).toHaveTextContent('Ouro/dia · venda direta');
+    ).toHaveTextContent('Lucro/dia · venda direta');
     await userEvent.click(screen.getByRole('button', { name: /^Ordenar por/ }));
     expect(
-      screen.queryByRole('option', { name: /Ouro no período/ }),
+      screen.queryByRole('option', { name: /Lucro no período/ }),
     ).not.toBeInTheDocument();
   });
 });
@@ -524,7 +611,7 @@ describe('SeedCatalog in English', () => {
     expect(screen.getByText('Farming Level')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Preserves Jar and Keg assume enough machines for the whole harvest.',
+        'Profit = sales − seeds (fertilizer not included). Preserves Jar and Keg assume enough machines for the whole harvest; the gain per machine compares with selling raw and matters when machines are few.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("Won't mature in time")).toBeInTheDocument();
@@ -536,8 +623,8 @@ describe('SeedCatalog in English', () => {
         {
           ...SEED_VALUES[0],
           prices: { normal: 100, silver: 125, gold: 150, iridium: 200 },
-          jar: { item: 'jelly', price: 250 },
-          keg: { item: 'wine', price: 300 },
+          jar: { item: 'jelly', price: 250, profitPerDayTenths: 300 },
+          keg: { item: 'wine', price: 300, profitPerDayTenths: 400 },
         },
       ],
       isPending: false,

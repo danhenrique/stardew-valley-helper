@@ -20,7 +20,8 @@
     "regrowDays": null,
     "lastPlantingDay": 22,
     "averageExtraYield": 0,
-    "produce": "radish"
+    "produce": "radish",
+    "seedPrice": 40
   },
   "soldAt": [
     {

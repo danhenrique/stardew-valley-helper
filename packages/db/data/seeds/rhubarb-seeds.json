@@ -21,7 +21,8 @@
     "regrowDays": null,
     "lastPlantingDay": 15,
     "averageExtraYield": 0,
-    "produce": "rhubarb"
+    "produce": "rhubarb",
+    "seedPrice": 100
   },
   "soldAt": [
     {

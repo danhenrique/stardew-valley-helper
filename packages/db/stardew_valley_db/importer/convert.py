@@ -145,6 +145,7 @@ def _item(builder: _Builder, folder: str, doc: dict) -> None:
                 average_extra_yield=crop.get("averageExtraYield"),
                 produce=crop.get("produce"),
                 notes=crop.get("notes"),
+                seed_price=crop.get("seedPrice"),
             )
             if crop
             else None,

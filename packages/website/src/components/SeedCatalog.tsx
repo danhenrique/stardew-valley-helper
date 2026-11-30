@@ -75,20 +75,37 @@ const SeedValue = ({
     return (
       <p className="text-gray-500 dark:text-gray-400">{t('willNotMature')}</p>
     );
-  if (value?.goldTotal == null || value.goldPerDayTenths == null)
+  if (value?.profitTotal == null || value.profitPerDayTenths == null)
     return <p className="text-gray-500 dark:text-gray-400">—</p>;
   return (
     <>
-      <p className="font-semibold text-gray-900 dark:text-white">
-        {labels.text(formatGoldPerDay(value.goldPerDayTenths, locale))}
+      <p
+        className={clsx(
+          'font-semibold',
+          value.profitPerDayTenths < 0
+            ? 'text-red-700 dark:text-red-400'
+            : 'text-gray-900 dark:text-white',
+        )}
+      >
+        {labels.text(formatGoldPerDay(value.profitPerDayTenths, locale))}
       </p>
       <p className="text-gray-500 dark:text-gray-400">
         {value.cycleDays != null
           ? labels.text(
-              formatGoldPerHarvest(value.goldTotal, value.cycleDays, locale),
+              formatGoldPerHarvest(
+                value.profitTotal,
+                value.cycleDays,
+                value.harvests,
+                locale,
+              ),
             )
           : labels.text(
-              formatGoldTotal(value.goldTotal, value.harvests, locale),
+              formatGoldTotal(
+                value.profitTotal,
+                value.harvests,
+                value.days,
+                locale,
+              ),
             )}
       </p>
     </>

@@ -8,7 +8,7 @@ def preview(client, **overrides):
 
 def test_should_list_only_known_machines(client):
     body = client.get("/machines").json()
-    assert {m["id"] for m in body} == {"keg", "bee-house", "cask", "tapper"}
+    assert {m["id"] for m in body} == {"keg", "preserves-jar", "bee-house", "cask", "tapper"}
 
 
 def test_should_expose_outputs_kind_and_approximate_flag(client):

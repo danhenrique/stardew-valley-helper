@@ -21,7 +21,8 @@
     "regrowDays": null,
     "lastPlantingDay": null,
     "averageExtraYield": 0,
-    "produce": "sunflower"
+    "produce": "sunflower",
+    "seedPrice": 125
   },
   "soldAt": [
     {

@@ -412,7 +412,7 @@
   },
   "seeds": {
     "goldPerDay": "{gold}g/day",
-    "goldTotal": "{gold}g · {harvests, plural, =1 {# harvest} other {# harvests}}",
+    "goldTotal": "{gold}g · {harvests, plural, =1 {# harvest} other {# harvests}} in {days} days",
     "goldPerHarvest": "{gold}g per harvest · {cycle, plural, =1 {every day} other {every # days}}",
     "title": "Seeds",
     "loading": "Loading seeds...",
@@ -424,7 +424,7 @@
     "fertilizer": "Fertilizer",
     "farmingLevel": "Farming Level",
     "sortBy": "Sort by",
-    "machinesNote": "Preserves Jar and Keg assume enough machines for the whole harvest.",
+    "machinesNote": "Profit = sales − seeds (fertilizer not included). Preserves Jar and Keg assume enough machines for the whole harvest; the gain per machine compares with selling raw and matters when machines are few.",
     "calcError": "Could not calculate the values.",
     "willNotMature": "Won't mature in time",
     "pricesByQuality": "Prices by quality",
@@ -447,7 +447,17 @@
       "beer": "Beer",
       "green-tea": "Green Tea",
       "coffee": "Coffee"
-    }
+    },
+    "goldPerCycle": "{gold}g · {harvests} harvests every {cycle} days",
+    "machineProductDays": "{machine} · {product} {price}g · {days, plural, =1 {# day} other {# days}}",
+    "machineUse": "≈{machines} {machine}/tile · {gain}g/day per {machine}",
+    "machineUnit": {
+      "jar": "jar",
+      "keg": "keg"
+    },
+    "seedCost": "Seeds −{cost}g · {plantings, plural, =1 {# seed} other {# seeds}} at {price}g",
+    "seedRegrows": "Seed {price}g · regrows, no cost per cycle",
+    "seedNoPrice": "Seed not sold for gold · cost not subtracted"
   },
   "fish": {
     "title": "Fish",
@@ -755,9 +765,9 @@
       "hyper-speed-gro": "Hyper Speed-Gro"
     },
     "seedSort": {
-      "goldPerDay": "Gold/day · direct sale",
-      "bestPerDay": "Gold/day · best destination",
-      "goldTotal": "Gold over the period",
+      "goldPerDay": "Profit/day · direct sale",
+      "bestPerDay": "Profit/day · best destination",
+      "goldTotal": "Profit over the period",
       "name": "Name"
     },
     "dotJoin": "{first} · {second}"

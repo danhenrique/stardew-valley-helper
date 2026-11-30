@@ -20,7 +20,8 @@
     "regrowDays": null,
     "lastPlantingDay": 21,
     "averageExtraYield": 0,
-    "produce": "poppy"
+    "produce": "poppy",
+    "seedPrice": 100
   },
   "soldAt": [
     {

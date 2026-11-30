@@ -7,7 +7,19 @@ from fastapi import HTTPException, Query
 from stardew_valley_db.entities import BaseModel, GameEntity, Item
 from stardew_valley_db.entities.keys import ITEM_FOLDERS
 
-from ..crop_value import CropKind, ValueFertilizer, ValueMode, continuous_value, seed_value
+from ..crop_value import (
+    BLOOM_NOTE,
+    Crop,
+    CropKind,
+    Destination,
+    Grower,
+    Machines,
+    ValueFertilizer,
+    ValueMode,
+    continuous_value,
+    season_span,
+    seed_value,
+)
 from ..game_data import (
     COMMON_ATTRIBUTES,
     KEY_ATTRIBUTES,
@@ -17,6 +29,7 @@ from ..game_data import (
     list_folder,
     localized_name,
     plain_attributes,
+    to_plain,
 )
 from ..init import app, tracer
 from ..models import (
@@ -30,7 +43,7 @@ from ..models import (
     RelationOut,
     SeedValueOut,
 )
-from ..schedule import Location, Season
+from ..schedule import DAYS_PER_SEASON, SEASONS, Location, Season
 from ..schedule_service import crop_spec
 
 
@@ -141,7 +154,8 @@ def list_plantables(season: Season | None = None, location: Location = "farm") -
     return plantables
 
 
-CROP_KINDS: dict[str, CropKind] = {"fruits": "fruit", "vegetables": "vegetable"}
+CROP_KINDS: dict[str, CropKind] = {"fruits": "fruit", "vegetables": "vegetable", "flowers": "flower"}
+MACHINE_ITEMS = {"jar": "preserves-jar", "keg": "keg"}
 
 
 def _artisan_prices(item: Item) -> dict[str, int]:
@@ -150,14 +164,61 @@ def _artisan_prices(item: Item) -> dict[str, int]:
     return {key: int(stored[key]) for key in ("kegPrice", "jarPrice") if stored.get(key) is not None}
 
 
-def _sell_prices(produce_ids: set[str]) -> dict[str, tuple[int, CropKind, dict[str, int]]]:
-    """Sell price, crop kind and artisan prices of each produce item that has a price (one batch read)."""
-    keys = [(f"ITEM#{produce}", "ITEM") for produce in sorted(produce_ids)]
-    return {
-        item.entity_id: (int(item.sell_price), CROP_KINDS.get(str(item.item_type), "other"), _artisan_prices(item))
-        for item in Item.batch_get(keys)
-        if isinstance(item, Item) and item.sell_price is not None
-    }
+def _processing_days(machine: Item | None) -> dict[str, int]:
+    """Days of each output of a stored machine (``{"wine": 7, ...}``)."""
+    steps = [to_plain(step) for step in machine.processing or []] if machine else []
+    return {str(step["output"]): int(step["days"]) for step in steps if "output" in step and "days" in step}
+
+
+def _value_data(produce_ids: set[str]) -> tuple[dict[str, Item], Machines]:
+    """Produce items that have a price, and the jar and keg processing days, in one batch read."""
+    machine_ids = set(MACHINE_ITEMS.values())
+    keys = [(f"ITEM#{entity_id}", "ITEM") for entity_id in sorted(produce_ids | machine_ids)]
+    items = {item.entity_id: item for item in Item.batch_get(keys) if isinstance(item, Item)}
+    machines = Machines(
+        jar=_processing_days(items.get(MACHINE_ITEMS["jar"])),
+        keg=_processing_days(items.get(MACHINE_ITEMS["keg"])),
+    )
+    produce = {key: item for key, item in items.items() if key in produce_ids and item.sell_price is not None}
+    return produce, machines
+
+
+def _value_crop(seed: Item, produce: dict[str, Item]) -> Crop:
+    assert seed.crop is not None
+    produce_id = str(seed.crop.produce) if seed.crop.produce else None
+    item = produce.get(produce_id) if produce_id else None
+    seed_price = seed.crop.seed_price
+    return Crop(
+        crop_spec(seed),
+        produce_id=produce_id,
+        sell_price=int(item.sell_price) if item is not None and item.sell_price is not None else None,
+        kind=CROP_KINDS.get(str(item.item_type), "other") if item is not None else "other",
+        extra_yield=float(seed.crop.average_extra_yield or 0),
+        seed_price=int(seed_price) if seed_price is not None else None,
+        bloom_only=BLOOM_NOTE in (seed.crop.notes or []),
+        artisan_prices=_artisan_prices(item) if item is not None else {},
+    )
+
+
+def _span_days(crop: Crop, season: Season | None, location: Location) -> int:
+    """Farm: the consecutive seasons the crop lives in from ``season`` (or its first season)."""
+    if location != "farm":
+        return DAYS_PER_SEASON
+    start = season or min(crop.spec.seasons, key=SEASONS.index)
+    return DAYS_PER_SEASON * max(1, season_span(crop.spec.seasons, start))
+
+
+def _product_out(destination: Destination | None) -> ArtisanProductOut | None:
+    if destination is None:
+        return None
+    return ArtisanProductOut(
+        item=destination.product.item,
+        price=destination.product.price,
+        profit_per_day_tenths=destination.profit_per_day_tenths,
+        processing_days=destination.processing_days,
+        machines_per_tile_tenths=destination.machines_per_tile_tenths,
+        gain_per_machine_day_tenths=destination.gain_per_machine_day_tenths,
+    )
 
 
 @app.get("/plantables/value")
@@ -172,8 +233,9 @@ def list_seed_values(
     location: Location = "farm",
     mode: ValueMode = "window",
 ) -> list[SeedValueOut]:
-    """Farm with a season: that season's crops from ``fromDay``. Farm without a season: every crop over a
-    whole season. Greenhouse and Ginger Island: every crop, over 28 days or one continuous cycle."""
+    """Farm with a season: that season's crops from ``fromDay``, through every following season they live
+    in. Farm without a season: every crop from day 1 of its first season. Greenhouse and Ginger Island:
+    every crop, over 28 days or one continuous cycle. Profit is sales minus seeds."""
     if location == "farm" and mode == "continuous":
         raise HTTPException(status_code=422, detail="The continuous mode is only for greenhouse or Ginger Island")
     by_season = location == "farm" and season is not None
@@ -184,36 +246,31 @@ def list_seed_values(
         for model in list_folder("seeds")
         if isinstance(model, Item) and model.crop and (not by_season or season in model.crop.seasons)
     ]
-    prices = _sell_prices({str(seed.crop.produce) for seed in seeds if seed.crop and seed.crop.produce})
+    produce, machines = _value_data({str(seed.crop.produce) for seed in seeds if seed.crop and seed.crop.produce})
+    grower = Grower(fertilizer, farming_level, agriculturist, artisan)
     values = []
     for seed in seeds:
-        assert seed.crop is not None
-        produce = str(seed.crop.produce) if seed.crop.produce else None
-        price, kind, artisan_prices = prices.get(produce, (None, "other", {})) if produce else (None, "other", {})
-        extra_yield = float(seed.crop.average_extra_yield or 0)
-        product = {"produce_id": produce, "kind": kind, "artisan": artisan, "artisan_prices": artisan_prices}
+        crop = _value_crop(seed, produce)
         if mode == "continuous":
-            value = continuous_value(
-                crop_spec(seed), price, extra_yield, fertilizer, farming_level, agriculturist, **product
-            )
+            value = continuous_value(crop, grower, machines)
         else:
-            value = seed_value(
-                crop_spec(seed), price, extra_yield, from_day, fertilizer, farming_level, agriculturist, **product
-            )
+            span = _span_days(crop, season if by_season else None, location)
+            value = seed_value(crop, grower, from_day=from_day, span_days=span, machines=machines)
         values.append(
             SeedValueOut(
                 id=seed.entity_id,
                 harvests=value.harvests,
                 days=value.days,
-                gold_total=value.gold_total,
-                gold_per_day_tenths=value.gold_per_day_tenths,
                 will_not_mature=value.will_not_mature,
                 approximate=value.approximate,
+                plantings=value.plantings,
+                seed_price=value.seed_price,
+                seed_cost=value.seed_cost,
+                profit_total=value.profit_total,
+                profit_per_day_tenths=value.profit_per_day_tenths,
                 prices=QualityPricesOut(**asdict(value.prices)) if value.prices else None,
-                jar=ArtisanProductOut(**asdict(value.jar)) if value.jar else None,
-                keg=ArtisanProductOut(**asdict(value.keg)) if value.keg else None,
-                jar_gold_per_day_tenths=value.jar_gold_per_day_tenths,
-                keg_gold_per_day_tenths=value.keg_gold_per_day_tenths,
+                jar=_product_out(value.jar),
+                keg=_product_out(value.keg),
                 cycle_days=value.cycle_days,
             )
         )
