@@ -2,7 +2,7 @@ import { cleanup, screen } from '@testing-library/react';
 import { expectLoading } from '../../components/expectLoading';
 import { renderWithRouter } from '../../components/renderWithRouter';
 import { FISH } from '../../components/testData';
-import { Route } from './fish';
+import { parseFishSearch, Route } from './fish';
 
 const mocks = vi.hoisted(() => ({ useMe: vi.fn(), useFish: vi.fn() }));
 vi.mock('../../hooks/useGameData', () => mocks);
@@ -108,5 +108,31 @@ describe('Fish route in English', () => {
     expect(
       await screen.findByText('Could not load the fish. Reload the page.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('Peixes route deep link', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('should open the fish drawer when the URL has its id', async () => {
+    mocks.useMe.mockReturnValue(profile('spring', false));
+    mocks.useFish.mockReturnValue({
+      data: FISH,
+      isPending: false,
+      isError: false,
+    });
+    renderWithRouter(null, {
+      initialPath: '/fish?id=test-two-windows',
+      pages: [{ path: '/{-$locale}/fish', component: Page }],
+    });
+    const drawer = await screen.findByRole('dialog');
+    expect(drawer).toHaveTextContent('Duas Janelas');
+  });
+
+  it('should keep only a non-empty string id when parsing the search', () => {
+    expect(parseFishSearch({ id: 'tuna' })).toEqual({ id: 'tuna' });
+    expect(parseFishSearch({ id: '' })).toEqual({});
+    expect(parseFishSearch({ id: 3 })).toEqual({});
+    expect(parseFishSearch({})).toEqual({});
   });
 });
