@@ -22,7 +22,8 @@ def test_should_move_aging_entries_from_bee_house_to_cask():
     assert cask["wine"]["days"] == 56
     assert cask["cheese"]["days"] == 14
     assert all(step["kind"] == "aging" for step in cask.values())
-    assert sorted(log, key=lambda e: e["output"]) == [
+    moved = [entry for entry in log if entry["action"] == "moved-to-cask"]
+    assert sorted(moved, key=lambda e: e["output"]) == [
         {"machine": "bee-house", "output": "cheese", "action": "moved-to-cask"},
         {"machine": "bee-house", "output": "wine", "action": "moved-to-cask"},
     ]
@@ -52,7 +53,8 @@ def _with_preserves_jar(dataset):
             {"days": 3, "output": "jelly", "label": {"en": "Jelly (fruit)", "pt-BR": "Geleia (fruta)"}},
         ],
     }
-    return {**dataset, "machines": [*dataset["machines"], jar]}
+    others = [doc for doc in dataset["machines"] if doc["id"] != "preserves-jar"]
+    return {**dataset, "machines": [*others, jar]}
 
 
 def test_should_add_roe_outputs_to_preserves_jar():

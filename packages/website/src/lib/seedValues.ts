@@ -1,4 +1,5 @@
 import type {
+  ArtisanProductOut,
   Location,
   PlantableOut,
   SeedValueOut,
@@ -111,22 +112,23 @@ const byName = (locale: Locale) => {
   return (a: SeedRow, b: SeedRow) => collator.compare(a.name, b.name);
 };
 
-/** 0 = has gold, 1 = does not mature in the window, 2 = no value. */
+/** 0 = has a profit, 1 = does not mature in the window, 2 = no value. */
 const group = (row: SeedRow): number => {
   if (row.value?.willNotMature) return 1;
-  return row.value?.goldTotal != null ? 0 : 2;
+  return row.value?.profitTotal != null ? 0 : 2;
 };
 
+/** Profit per day (tenths, seeds subtracted) of each destination. */
 const perDay = (value: SeedValueOut): Record<Destination, number | null> => ({
-  raw: value.goldPerDayTenths ?? null,
-  jar: value.jarGoldPerDayTenths ?? null,
-  keg: value.kegGoldPerDayTenths ?? null,
+  raw: value.profitPerDayTenths ?? null,
+  jar: value.jar?.profitPerDayTenths ?? null,
+  keg: value.keg?.profitPerDayTenths ?? null,
 });
 
-/** The destination with the most gold per day; raw, then jar, then keg on ties. */
+/** The destination with the most profit per day; raw, then jar, then keg on ties. */
 export const bestDestination = (value: SeedValueOut): Destination | null => {
   let best: Destination | null = null;
-  let bestGold = -1;
+  let bestGold = Number.NEGATIVE_INFINITY;
   for (const [destination, gold] of Object.entries(perDay(value)) as [
     Destination,
     number | null,
@@ -142,12 +144,12 @@ export const bestDestination = (value: SeedValueOut): Destination | null => {
 const gold = (row: SeedRow, sort: SeedSort): number => {
   const { value } = row;
   if (!value) return 0;
-  if (sort === 'goldTotal') return value.goldTotal ?? 0;
+  if (sort === 'goldTotal') return value.profitTotal ?? 0;
   if (sort === 'bestPerDay') {
     const best = bestDestination(value);
     return best ? (perDay(value)[best] ?? 0) : 0;
   }
-  return value.goldPerDayTenths ?? 0;
+  return value.profitPerDayTenths ?? 0;
 };
 
 /** Joins the plantables with their values and orders them: valued, not mature, without value. */
@@ -176,31 +178,74 @@ export const buildSeedRows = (
 const integer = (value: number, locale: Locale) =>
   new Intl.NumberFormat(locale).format(value);
 
-export const formatGoldPerDay = (tenths: number, locale: Locale): MessageRef =>
-  message('seeds.goldPerDay', {
-    gold: new Intl.NumberFormat(locale, {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    }).format(tenths / 10),
-  });
+const tenths = (value: number, locale: Locale, sign = false) =>
+  new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+    ...(sign && { signDisplay: 'exceptZero' as const }),
+  }).format(value / 10);
 
+export const formatGoldPerDay = (
+  tenthsOfGold: number,
+  locale: Locale,
+): MessageRef =>
+  message('seeds.goldPerDay', { gold: tenths(tenthsOfGold, locale) });
+
+/** Window: the profit over the period, its harvests and its days. */
 export const formatGoldTotal = (
   gold: number,
   harvests: number,
+  days: number,
   locale: Locale,
 ): MessageRef =>
-  message('seeds.goldTotal', { gold: integer(gold, locale), harvests });
+  message('seeds.goldTotal', { gold: integer(gold, locale), harvests, days });
 
-/** Continuous mode: the gold of one harvest and the days between harvests. */
+/** Continuous mode: the profit of one cycle and the days between harvests (or the cycle, for tea). */
 export const formatGoldPerHarvest = (
   gold: number,
   cycleDays: number,
+  harvests: number,
   locale: Locale,
 ): MessageRef =>
-  message('seeds.goldPerHarvest', {
-    gold: integer(gold, locale),
-    cycle: cycleDays,
+  harvests > 1
+    ? message('seeds.goldPerCycle', {
+        gold: integer(gold, locale),
+        harvests,
+        cycle: cycleDays,
+      })
+    : message('seeds.goldPerHarvest', {
+        gold: integer(gold, locale),
+        cycle: cycleDays,
+      });
+
+/** What the seeds cost in the window or cycle, or why nothing was subtracted. */
+export const formatSeedCost = (value: SeedValueOut): MessageRef => {
+  const { seedPrice, plantings, seedCost } = value;
+  if (seedPrice == null) return message('seeds.seedNoPrice');
+  if (plantings === 0)
+    return message('seeds.seedRegrows', { price: seedPrice });
+  return message('seeds.seedCost', {
+    cost: seedCost,
+    plantings,
+    price: seedPrice,
   });
+};
+
+/** Machines one tile keeps busy and what each adds per day over selling raw; null without the data. */
+export const formatMachineUse = (
+  product: ArtisanProductOut,
+  machineName: string,
+  locale: Locale,
+): MessageRef | null => {
+  const { machinesPerTileTenths: machines, gainPerMachineDayTenths: gain } =
+    product;
+  if (machines == null || gain == null) return null;
+  return message('seeds.machineUse', {
+    machines: tenths(machines, locale),
+    machine: machineName,
+    gain: tenths(gain, locale, true),
+  });
+};
 
 const isFertilizer = (value: unknown): value is ValueFertilizer =>
   FERTILIZER_OPTIONS.some((option) => option.value === value);

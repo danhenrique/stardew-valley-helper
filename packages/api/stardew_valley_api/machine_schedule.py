@@ -23,8 +23,9 @@ MACHINE_KINDS: dict[str, MachineKind] = {
     "cask": "aging",
 }
 # Outputs whose processing time depends on the item (dataset gives an average).
+# Outputs whose real time is not a whole number of days (Green Tea and Coffee take 2–3 game hours).
 APPROXIMATE_OUTPUTS: frozenset[tuple[str, str]] = frozenset(
-    {("keg", "beer"), ("keg", "pale-ale"), ("oil-maker", "oil")}
+    {("keg", "beer"), ("keg", "pale-ale"), ("keg", "green-tea"), ("keg", "coffee"), ("oil-maker", "oil")}
 )
 QUALITY_FRACTION: dict[Quality, Fraction] = {
     "normal": Fraction(0),

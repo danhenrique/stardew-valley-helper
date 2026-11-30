@@ -20,7 +20,8 @@
     "regrowDays": null,
     "lastPlantingDay": 22,
     "averageExtraYield": 0,
-    "produce": "kale"
+    "produce": "kale",
+    "seedPrice": 70
   },
   "soldAt": [
     {

@@ -21,7 +21,8 @@
     "regrowDays": 5,
     "lastPlantingDay": 23,
     "averageExtraYield": 0.002,
-    "produce": "eggplant"
+    "produce": "eggplant",
+    "seedPrice": 20
   },
   "soldAt": [
     {

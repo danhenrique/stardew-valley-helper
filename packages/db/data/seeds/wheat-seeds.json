@@ -21,7 +21,8 @@
     "regrowDays": null,
     "lastPlantingDay": null,
     "averageExtraYield": 0,
-    "produce": "wheat"
+    "produce": "wheat",
+    "seedPrice": 10
   },
   "soldAt": [
     {

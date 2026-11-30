@@ -39,6 +39,22 @@
         "en": "Beer (wheat)",
         "pt-BR": "Cerveja (trigo)"
       }
+    },
+    {
+      "days": 1,
+      "output": "green-tea",
+      "label": {
+        "en": "Green Tea (tea leaves)",
+        "pt-BR": "Chá Verde (folhas de chá)"
+      }
+    },
+    {
+      "days": 1,
+      "output": "coffee",
+      "label": {
+        "en": "Coffee (5 beans)",
+        "pt-BR": "Café (5 grãos)"
+      }
     }
   ],
   "craftingRecipe": {

@@ -21,7 +21,8 @@
     "regrowDays": null,
     "lastPlantingDay": 22,
     "averageExtraYield": 0.25,
-    "produce": "potato"
+    "produce": "potato",
+    "seedPrice": 50
   },
   "soldAt": [
     {

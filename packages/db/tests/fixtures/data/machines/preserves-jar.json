@@ -1,0 +1,28 @@
+{
+ "id": "preserves-jar",
+ "type": "machines",
+ "name": {
+  "en": "Preserves Jar",
+  "pt-BR": "Jarra de Conserva"
+ },
+ "nameVerified": true,
+ "category": "artisan",
+ "processing": [
+  {
+   "days": 3,
+   "output": "pickles",
+   "label": {
+    "en": "Pickles",
+    "pt-BR": "Picles"
+   }
+  },
+  {
+   "days": 3,
+   "output": "jelly",
+   "label": {
+    "en": "Jelly",
+    "pt-BR": "Geleia"
+   }
+  }
+ ]
+}

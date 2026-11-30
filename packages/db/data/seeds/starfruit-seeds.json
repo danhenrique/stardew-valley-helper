@@ -21,7 +21,8 @@
     "regrowDays": null,
     "lastPlantingDay": 15,
     "averageExtraYield": 0,
-    "produce": "starfruit"
+    "produce": "starfruit",
+    "seedPrice": 400
   },
   "soldAt": [
     {

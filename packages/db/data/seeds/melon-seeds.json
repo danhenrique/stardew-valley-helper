@@ -21,7 +21,8 @@
     "regrowDays": null,
     "lastPlantingDay": 16,
     "averageExtraYield": 0,
-    "produce": "melon"
+    "produce": "melon",
+    "seedPrice": 80
   },
   "soldAt": [
     {

@@ -20,7 +20,8 @@
     "regrowDays": null,
     "lastPlantingDay": 22,
     "averageExtraYield": 0,
-    "produce": "beet"
+    "produce": "beet",
+    "seedPrice": 20
   },
   "soldAt": [
     {

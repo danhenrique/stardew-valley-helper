@@ -21,7 +21,8 @@
     "regrowDays": 5,
     "lastPlantingDay": 21,
     "averageExtraYield": 1,
-    "produce": "cranberries"
+    "produce": "cranberries",
+    "seedPrice": 240
   },
   "soldAt": [
     {

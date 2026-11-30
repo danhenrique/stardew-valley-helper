@@ -23,6 +23,22 @@
     "en": "Beer",
     "pt-BR": "Beer"
    }
+  },
+  {
+   "days": 7,
+   "output": "wine",
+   "label": {
+    "en": "Wine",
+    "pt-BR": "Vinho"
+   }
+  },
+  {
+   "days": 4,
+   "output": "juice",
+   "label": {
+    "en": "Juice",
+    "pt-BR": "Suco"
+   }
   }
  ]
 }

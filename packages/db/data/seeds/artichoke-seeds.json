@@ -21,7 +21,8 @@
     "regrowDays": null,
     "lastPlantingDay": 20,
     "averageExtraYield": 0,
-    "produce": "artichoke"
+    "produce": "artichoke",
+    "seedPrice": 30
   },
   "soldAt": [
     {

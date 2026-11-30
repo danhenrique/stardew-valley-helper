@@ -21,7 +21,8 @@
     "regrowDays": 4,
     "lastPlantingDay": 15,
     "averageExtraYield": 2,
-    "produce": "blueberry"
+    "produce": "blueberry",
+    "seedPrice": 80
   },
   "soldAt": [
     {

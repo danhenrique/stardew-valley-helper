@@ -1,0 +1,54 @@
+{
+  "id": "keg",
+  "type": "machines",
+  "processing": [
+    {
+      "days": 7,
+      "output": "wine",
+      "label": {
+        "en": "Wine (fruit)",
+        "pt-BR": "Vinho (fruta)"
+      }
+    },
+    {
+      "days": 4,
+      "output": "juice",
+      "label": {
+        "en": "Juice (veg)",
+        "pt-BR": "Suco (vegetal)"
+      }
+    },
+    {
+      "days": 2,
+      "output": "pale-ale",
+      "label": {
+        "en": "Pale Ale (hops)",
+        "pt-BR": "Pale Ale (lúpulo)"
+      }
+    },
+    {
+      "days": 2,
+      "output": "beer",
+      "label": {
+        "en": "Beer (wheat)",
+        "pt-BR": "Cerveja (trigo)"
+      }
+    },
+    {
+      "days": 1,
+      "output": "green-tea",
+      "label": {
+        "en": "Green Tea (tea leaves)",
+        "pt-BR": "Chá Verde (folhas de chá)"
+      }
+    },
+    {
+      "days": 1,
+      "output": "coffee",
+      "label": {
+        "en": "Coffee (5 beans)",
+        "pt-BR": "Café (5 grãos)"
+      }
+    }
+  ]
+}

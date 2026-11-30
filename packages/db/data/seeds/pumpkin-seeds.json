@@ -21,7 +21,8 @@
     "regrowDays": null,
     "lastPlantingDay": 15,
     "averageExtraYield": 0,
-    "produce": "pumpkin"
+    "produce": "pumpkin",
+    "seedPrice": 100
   },
   "soldAt": [
     {

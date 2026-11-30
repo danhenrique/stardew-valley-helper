@@ -85,27 +85,40 @@ class QualityPricesOut(CamelModel):
 
 
 class ArtisanProductOut(CamelModel):
+    """The harvest sent to a preserves jar or a keg; per day values in tenths of gold."""
+
     item: str
     price: int
+    profit_per_day_tenths: int
+    """Profit per day of one tile with enough machines, seeds subtracted."""
+    processing_days: int | None = None
+    machines_per_tile_tenths: int | None = None
+    """Machines one tile keeps busy while producing."""
+    gain_per_machine_day_tenths: int | None = None
+    """Gold one machine adds per day over selling the crop raw: the number to compare with few machines."""
 
 
 class SeedValueOut(CamelModel):
-    """Expected gold of a seed over a window or one continuous cycle; money in integers (tenths for per day)."""
+    """Expected profit of a seed over a window or one continuous cycle; money in integers (tenths for per day)."""
 
     id: str
     harvests: int
     days: int
-    gold_total: int | None = None
-    gold_per_day_tenths: int | None = None
     will_not_mature: bool
     approximate: bool
+    plantings: int
+    """Seeds bought in the window or cycle: one per harvest, or one in all when the crop regrows."""
+    seed_price: int | None = None
+    """Cheapest shop price of one seed; null when no shop sells it for gold (its cost is then 0)."""
+    seed_cost: int
+    profit_total: int | None = None
+    """Sales minus seeds (fertilizer not included); in the continuous mode, of one cycle."""
+    profit_per_day_tenths: int | None = None
     prices: QualityPricesOut | None = None
     jar: ArtisanProductOut | None = None
     keg: ArtisanProductOut | None = None
-    jar_gold_per_day_tenths: int | None = None
-    keg_gold_per_day_tenths: int | None = None
     cycle_days: int | None = None
-    """Days between harvests in the continuous mode; ``goldTotal`` is then the gold of one harvest."""
+    """Days of one cycle in the continuous mode; ``harvests`` and ``profitTotal`` are per cycle."""
 
 
 class GameDateIn(CamelModel):

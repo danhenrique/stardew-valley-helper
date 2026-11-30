@@ -9,6 +9,8 @@ import {
   formatGoldPerDay,
   formatGoldPerHarvest,
   formatGoldTotal,
+  formatMachineUse,
+  formatSeedCost,
   loadSeedPrefs,
   saveSeedPrefs,
 } from './seedValues';
@@ -24,15 +26,18 @@ const crop = (id: string, ptBr: string): PlantableOut => ({
 
 const value = (
   id: string,
-  goldTotal: number | null,
-  goldPerDayTenths: number | null,
+  profitTotal: number | null,
+  profitPerDayTenths: number | null,
   willNotMature = false,
 ): SeedValueOut => ({
   id,
   harvests: willNotMature ? 0 : 4,
   days: 28,
-  goldTotal,
-  goldPerDayTenths,
+  plantings: willNotMature ? 0 : 4,
+  seedPrice: 20,
+  seedCost: willNotMature ? 0 : 80,
+  profitTotal,
+  profitPerDayTenths,
   willNotMature,
   approximate: false,
 });
@@ -97,7 +102,7 @@ describe('buildSeedRows', () => {
   it('should attach the value and the localized name to each row', () => {
     const kale = buildSeedRows(PLANTABLES, VALUES, 'goldPerDay', 'pt-BR')[0];
     expect(kale.name).toBe('Couve');
-    expect(kale.value?.goldTotal).toBe(440);
+    expect(kale.value?.profitTotal).toBe(440);
   });
 });
 
@@ -105,16 +110,92 @@ describe('formatters', () => {
   it('should format gold in pt-BR when showing a value', () => {
     expect(textOf(formatGoldPerDay(157, 'pt-BR'))).toBe('15,7 g/dia');
     expect(textOf(formatGoldPerDay(80, 'pt-BR'))).toBe('8,0 g/dia');
-    expect(textOf(formatGoldTotal(1234, 6, 'pt-BR'))).toBe(
-      '1.234 g · 6 colheitas',
+    expect(textOf(formatGoldTotal(1234, 6, 28, 'pt-BR'))).toBe(
+      '1.234 g · 6 colheitas em 28 dias',
     );
-    expect(textOf(formatGoldTotal(80, 1, 'pt-BR'))).toBe('80 g · 1 colheita');
-    expect(textOf(formatGoldPerHarvest(1234, 4, 'pt-BR'))).toBe(
+    expect(textOf(formatGoldTotal(80, 1, 56, 'pt-BR'))).toBe(
+      '80 g · 1 colheita em 56 dias',
+    );
+    expect(textOf(formatGoldPerHarvest(1234, 4, 1, 'pt-BR'))).toBe(
       '1.234 g por colheita · a cada 4 dias',
     );
-    expect(textOf(formatGoldPerHarvest(80, 1, 'pt-BR'))).toBe(
+    expect(textOf(formatGoldPerHarvest(80, 1, 1, 'pt-BR'))).toBe(
       '80 g por colheita · todo dia',
     );
+  });
+
+  it('should tell the harvests of a cycle when one cycle has several harvests', () => {
+    expect(textOf(formatGoldPerHarvest(350, 28, 7, 'pt-BR'))).toBe(
+      '350 g · 7 colheitas a cada 28 dias',
+    );
+  });
+
+  it('should show a negative profit with its sign when seeds cost more than the harvest', () => {
+    expect(textOf(formatGoldPerDay(-123, 'pt-BR'))).toBe('-12,3 g/dia');
+    expect(textOf(formatGoldTotal(-345, 2, 9, 'pt-BR'))).toBe(
+      '-345 g · 2 colheitas em 9 dias',
+    );
+  });
+});
+
+describe('formatSeedCost', () => {
+  const base = value('starfruit', 700, 250);
+
+  it('should show the seeds bought and their price when the seed has a shop price', () => {
+    const starfruit = { ...base, plantings: 2, seedPrice: 400, seedCost: 800 };
+    expect(textOf(formatSeedCost(starfruit))).toBe(
+      'Sementes −800g · 2 sementes de 400g',
+    );
+    expect(textOf(formatSeedCost(starfruit), 'en')).toBe(
+      'Seeds −800g · 2 seeds at 400g',
+    );
+  });
+
+  it('should say a regrowing crop costs nothing per cycle when continuous', () => {
+    const regrowing = { ...base, plantings: 0, seedPrice: 60, seedCost: 0 };
+    expect(textOf(formatSeedCost(regrowing))).toBe(
+      'Semente 60g · rebrota, sem custo por ciclo',
+    );
+  });
+
+  it('should say nothing was subtracted when no shop sells the seed', () => {
+    const free = { ...base, seedPrice: null, seedCost: 0 };
+    expect(textOf(formatSeedCost(free))).toBe(
+      'Semente sem preço em loja · custo não descontado',
+    );
+    expect(textOf(formatSeedCost(free), 'en')).toBe(
+      'Seed not sold for gold · cost not subtracted',
+    );
+  });
+});
+
+describe('formatMachineUse', () => {
+  const wine = {
+    item: 'wine',
+    price: 2250,
+    profitPerDayTenths: 1321,
+    processingDays: 7,
+    machinesPerTileTenths: 5,
+    gainPerMachineDayTenths: 2132,
+  };
+
+  it('should tell the machines per tile and the gain of each machine', () => {
+    expect(textOf(formatMachineUse(wine, 'barril', 'pt-BR'))).toBe(
+      '≈0,5 barril/pé · +213,2 g/dia por barril',
+    );
+    expect(textOf(formatMachineUse(wine, 'keg', 'en'), 'en')).toBe(
+      '≈0.5 keg/tile · +213.2g/day per keg',
+    );
+  });
+
+  it('should be null when the machine has no processing data for the product', () => {
+    expect(
+      formatMachineUse(
+        { ...wine, machinesPerTileTenths: null, gainPerMachineDayTenths: null },
+        'barril',
+        'pt-BR',
+      ),
+    ).toBeNull();
   });
 });
 
@@ -169,6 +250,9 @@ describe('seed prefs', () => {
   });
 });
 
+const product = (item: string, profitPerDayTenths: number | null) =>
+  profitPerDayTenths == null ? null : { item, price: 1, profitPerDayTenths };
+
 const compared = (
   id: string,
   raw: number,
@@ -176,8 +260,8 @@ const compared = (
   keg: number | null,
 ): SeedValueOut => ({
   ...value(id, raw * 10, raw),
-  jarGoldPerDayTenths: jar,
-  kegGoldPerDayTenths: keg,
+  jar: product('jelly', jar),
+  keg: product('wine', keg),
 });
 
 describe('bestPerDay sort', () => {
@@ -206,26 +290,33 @@ describe('bestDestination', () => {
   it('should be null when no destination has a value', () => {
     expect(bestDestination(value('a', null, null))).toBeNull();
   });
+
+  it('should pick the least negative destination when every profit is negative', () => {
+    expect(bestDestination(compared('a', -50, -20, -90))).toBe('jar');
+  });
 });
 
 describe('seed values in the active locale', () => {
   it('should format gold with the locale separators', () => {
-    expect(formatGoldTotal(1234, 6, 'en').values?.gold).toBe('1,234');
-    expect(formatGoldTotal(1234, 6, 'pt-BR').values?.gold).toBe('1.234');
+    expect(formatGoldTotal(1234, 6, 28, 'en').values?.gold).toBe('1,234');
+    expect(formatGoldTotal(1234, 6, 28, 'pt-BR').values?.gold).toBe('1.234');
     expect(formatGoldPerDay(157, 'en')).toEqual({
       key: 'seeds.goldPerDay',
       values: { gold: '15.7' },
     });
-    expect(formatGoldPerHarvest(1234, 4, 'en').values?.gold).toBe('1,234');
+    expect(formatGoldPerHarvest(1234, 4, 1, 'en').values?.gold).toBe('1,234');
     expect(textOf(formatGoldPerDay(157, 'en'), 'en')).toBe('15.7g/day');
-    expect(textOf(formatGoldTotal(1234, 6, 'en'), 'en')).toBe(
-      '1,234g · 6 harvests',
+    expect(textOf(formatGoldTotal(1234, 6, 28, 'en'), 'en')).toBe(
+      '1,234g · 6 harvests in 28 days',
     );
-    expect(textOf(formatGoldPerHarvest(80, 1, 'en'), 'en')).toBe(
+    expect(textOf(formatGoldPerHarvest(80, 1, 1, 'en'), 'en')).toBe(
       '80g per harvest · every day',
     );
-    expect(textOf(formatGoldPerHarvest(1234, 4, 'en'), 'en')).toBe(
+    expect(textOf(formatGoldPerHarvest(1234, 4, 1, 'en'), 'en')).toBe(
       '1,234g per harvest · every 4 days',
+    );
+    expect(textOf(formatGoldPerHarvest(350, 28, 7, 'en'), 'en')).toBe(
+      '350g · 7 harvests every 28 days',
     );
   });
 

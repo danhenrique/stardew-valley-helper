@@ -111,66 +111,90 @@ def test_should_list_only_farm_crops_of_the_season_when_listing_seed_values(clie
 
 
 def test_should_value_flat_seed_when_planting_on_day_1(client):
-    # harvests on days 13 and 25; 2 × 80.796 = 161.592
+    # harvests on days 13 and 25; 2 × 80.796 = 161.592; the seed has no shop price
     assert _seed_values(client)["test-flat-seed"] == {
         "id": "test-flat-seed",
         "harvests": 2,
         "days": 28,
-        "goldTotal": 162,
-        "goldPerDayTenths": 58,
         "willNotMature": False,
         "approximate": False,
+        "plantings": 2,
+        "seedPrice": None,
+        "seedCost": 0,
+        "profitTotal": 162,
+        "profitPerDayTenths": 58,
         "prices": {"normal": 80, "silver": 100, "gold": 120, "iridium": 160},
-        # 2 harvests × 210 / 28 days; 2 × 180 / 28
-        "jar": {"item": "pickles", "price": 210},
-        "keg": {"item": "juice", "price": 180},
-        "jarGoldPerDayTenths": 150,
-        "kegGoldPerDayTenths": 129,
+        # 2 × 210 / 28; pickles take 3 days, one veg every 12 days; (210 − 80.796) / 3
+        "jar": {
+            "item": "pickles",
+            "price": 210,
+            "profitPerDayTenths": 150,
+            "processingDays": 3,
+            "machinesPerTileTenths": 2,
+            "gainPerMachineDayTenths": 431,
+        },
+        # 2 × 180 / 28; juice takes 4 days; (180 − 80.796) / 4
+        "keg": {
+            "item": "juice",
+            "price": 180,
+            "profitPerDayTenths": 129,
+            "processingDays": 4,
+            "machinesPerTileTenths": 3,
+            "gainPerMachineDayTenths": 248,
+        },
         "cycleDays": None,
     }
 
 
-def test_should_count_regrowth_and_extra_yield_when_seed_regrows(client):
+def test_should_subtract_one_seed_when_seed_regrows(client):
     # days 9, 13, 17, 21, 25; 120·0.9702 + 150·0.0198 + 180·0.01 + 0.02·120 = 123.594 per harvest
     seed = _seed_values(client)["test-seed"]
-    assert (seed["harvests"], seed["goldTotal"], seed["goldPerDayTenths"]) == (5, 618, 221)
+    assert (seed["harvests"], seed["plantings"], seed["seedPrice"], seed["seedCost"]) == (5, 1, 100, 100)
+    # 5 × 123.594 − 100 = 517.97
+    assert (seed["profitTotal"], seed["profitPerDayTenths"]) == (518, 185)
 
 
 def test_should_make_jelly_and_wine_when_produce_is_a_fruit(client):
     seed = _seed_values(client)["test-seed"]
-    assert seed["jar"] == {"item": "jelly", "price": 290}
-    assert seed["keg"] == {"item": "wine", "price": 360}
+    assert (seed["jar"]["item"], seed["jar"]["price"]) == ("jelly", 290)
+    assert (seed["keg"]["item"], seed["keg"]["price"]) == ("wine", 360)
     assert seed["prices"]["iridium"] == 240
+    # 5.1 fruit × 360 − 100 seeds over 28 days
+    assert seed["keg"]["profitPerDayTenths"] == round(10 * (5 * 1.02 * 360 - 100) / 28)
 
 
 def test_should_use_the_dataset_artisan_prices_when_the_produce_has_them(client, monkeypatch):
     import stardew_valley_api.routes.game as game
 
-    real = game._sell_prices
-
-    def patched(ids):
-        return {k: (p, kind, {"kegPrice": 999, "jarPrice": 555}) for k, (p, kind, _) in real(ids).items()}
-
-    monkeypatch.setattr(game, "_sell_prices", patched)
+    monkeypatch.setattr(game, "_artisan_prices", lambda item: {"kegPrice": 999, "jarPrice": 555})
     seed = _seed_values(client)["test-seed"]
     assert (seed["jar"]["price"], seed["keg"]["price"]) == (555, 999)
 
 
-def test_should_raise_jar_and_keg_values_when_artisan(client):
+def test_should_raise_jar_and_keg_values_and_raw_prices_when_artisan(client):
     seed = _seed_values(client, artisan="true")["test-flat-seed"]
     assert (seed["jar"]["price"], seed["keg"]["price"]) == (294, 252)
-    assert seed["goldTotal"] == 162
+    # Artisan comes from Tiller: raw vegetables +10%
+    assert seed["prices"] == {"normal": 88, "silver": 110, "gold": 132, "iridium": 176}
 
 
 def test_should_have_no_value_when_produce_item_is_missing(client):
     ghost = _seed_values(client)["test-ghost-seed"]
-    assert (ghost["harvests"], ghost["goldTotal"], ghost["goldPerDayTenths"]) == (6, None, None)
+    assert (ghost["harvests"], ghost["profitTotal"], ghost["profitPerDayTenths"]) == (6, None, None)
     assert (ghost["prices"], ghost["jar"], ghost["keg"]) == (None, None, None)
 
 
 def test_should_use_from_day_and_fertilizer_when_given(client):
     flat = _seed_values(client, fromDay=20, fertilizer="deluxe", farmingLevel=10)["test-flat-seed"]
     assert (flat["days"], flat["willNotMature"]) == (9, True)
+
+
+def test_should_keep_valuing_into_the_next_seasons_the_crop_lives_in(client):
+    summer = _seed_values(client, season="summer")["test-summer-seed"]
+    # summer and fall: harvests every 6 days from day 7 to day 55
+    assert (summer["days"], summer["harvests"]) == (56, 9)
+    fall = _seed_values(client, season="fall")["test-summer-seed"]
+    assert (fall["days"], fall["harvests"]) == (28, 4)
 
 
 @pytest.mark.parametrize(
@@ -193,26 +217,52 @@ def _values(client, **params):
     return {v["id"]: v for v in client.get("/plantables/value", params=params).json()}
 
 
-def test_should_list_crops_of_every_season_when_farm_has_no_season(client):
+def test_should_list_crops_of_every_season_from_their_first_season_when_farm_has_no_season(client):
     values = _values(client)
     assert set(values) == {"test-flat-seed", "test-seed", "test-ghost-seed", "test-summer-seed"}
-    assert values["test-flat-seed"]["goldTotal"] == 162
+    assert values["test-flat-seed"]["profitTotal"] == 162
     assert values["test-flat-seed"]["cycleDays"] is None
+    assert (values["test-summer-seed"]["days"], values["test-summer-seed"]["harvests"]) == (56, 9)
 
 
 @pytest.mark.parametrize("location", ["greenhouse", "ginger-island"])
 def test_should_value_every_crop_in_a_28_day_window_when_greenhouse_or_island(client, location):
     values = _values(client, location=location, season="summer", fromDay=20, mode="window")
     assert set(values) == {"test-flat-seed", "test-seed", "test-ghost-seed", "test-summer-seed"}
-    assert (values["test-flat-seed"]["days"], values["test-flat-seed"]["goldTotal"]) == (28, 162)
+    assert (values["test-flat-seed"]["days"], values["test-flat-seed"]["profitTotal"]) == (28, 162)
+    assert values["test-summer-seed"]["days"] == 28
 
 
 def test_should_value_one_cycle_when_greenhouse_is_continuous(client):
     values = _values(client, location="greenhouse", mode="continuous")
     flat, regrowing = values["test-flat-seed"], values["test-seed"]
-    # 80.796 every 12 days; 123.594 every 4 days
-    assert (flat["cycleDays"], flat["goldTotal"], flat["goldPerDayTenths"]) == (12, 81, 67)
-    assert (regrowing["cycleDays"], regrowing["goldPerDayTenths"]) == (4, 309)
+    # 80.796 every 12 days; 123.594 every 4 days, the regrowing seed is never bought again
+    assert (flat["cycleDays"], flat["profitTotal"], flat["profitPerDayTenths"]) == (12, 81, 67)
+    assert (regrowing["cycleDays"], regrowing["profitPerDayTenths"], regrowing["seedCost"]) == (4, 309, 0)
+
+
+def test_should_read_tea_bloom_note_and_seed_price_when_building_the_crop():
+    from stardew_valley_db.entities import Item
+    from stardew_valley_db.entities.attributes import CropAttribute
+
+    from stardew_valley_api.routes.game import _value_crop
+
+    seed = Item(
+        pk="ITEM#test-tea",
+        sk="ITEM",
+        entity_id="test-tea",
+        item_type="seeds",
+        crop=CropAttribute(
+            seasons=["spring"],
+            growth_days=20,
+            regrow_days=1,
+            produce="test-leaves",
+            notes=["harvestOnlyLast7DaysOfSeason"],
+            seed_price=0,
+        ),
+    )
+    crop = _value_crop(seed, {})
+    assert (crop.bloom_only, crop.seed_price, crop.sell_price) == (True, 0, None)
 
 
 def test_lists_seeds_by_english_type(client):

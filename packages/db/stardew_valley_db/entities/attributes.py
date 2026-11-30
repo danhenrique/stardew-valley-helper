@@ -17,6 +17,8 @@ class CropAttribute(MapAttribute):
     average_extra_yield = NumberAttribute(null=True, attr_name="averageExtraYield")
     produce = UnicodeAttribute(null=True)
     notes = ListAttribute(of=UnicodeAttribute, null=True)
+    seed_price = NumberAttribute(null=True, attr_name="seedPrice")
+    """Cheapest gold price of one seed in a shop; absent when no shop sells it for gold."""
 
 
 class FruitTreeAttribute(MapAttribute):
