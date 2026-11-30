@@ -898,5 +898,15 @@
   },
   "notFound": {
     "title": "Page not found"
+  },
+  "search": {
+    "detail": {
+      "birthday": "Birthday: {date}",
+      "fish": "{seasons} · {location}",
+      "seed": "{seasons} · {days, plural, one {# day} other {# days}}",
+      "seedSeasons": "{seasons}",
+      "shopOpen": "Open today · {hours}",
+      "shopClosed": "Closed today"
+    }
   }
 }
