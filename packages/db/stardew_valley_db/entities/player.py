@@ -12,6 +12,7 @@ from pynamodb.attributes import (
     UnicodeSetAttribute,
 )
 from pynamodb.expressions.condition import size
+from pynamodb.expressions.update import Action
 from ulid import ULID
 
 from .base import BaseModel
@@ -193,7 +194,7 @@ class PlayerProgress(BaseModel, discriminator="PlayerProgress"):
         (conditional check failed)."""
         limit = PROGRESS_LIMIT if limit is None else limit
         record = cls(*cls.key(player_id, tracker))
-        actions = [
+        actions: list[Action] = [
             cls.entity_type.set(cls),
             cls.done.add({item_id}) if done else cls.done.delete({item_id}),
             cls.updated_at.set(_now()),

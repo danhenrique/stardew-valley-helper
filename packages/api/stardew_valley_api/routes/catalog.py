@@ -1,11 +1,14 @@
 """Game data that the generic /game endpoints cannot serve in one call: bundles with their slots and
 the universal gift tastes."""
 
+from typing import cast
+
 from stardew_valley_db.entities import BaseModel, Bundle, BundleRequirement, GiftTaste, Perfection, Recipe
 from stardew_valley_db.entities.relations import UNIVERSAL_GIFTS_PK
 
 from ..game_data import list_folder, localized_name, plain_attributes, to_plain
 from ..init import app, logger, tracer
+from ..machine_schedule import Quality
 from ..models import (
     BundleOut,
     BundleRequirementOut,
@@ -15,6 +18,7 @@ from ..models import (
     RecipeOut,
     RelationOut,
 )
+from ..schedule import Season
 from ..ttl_cache import TtlCache
 
 # Game data only changes on a dataset import; one query per bundle is too many for every request.
@@ -31,8 +35,12 @@ def _requirement(model: BundleRequirement) -> BundleRequirementOut:
         qty=int(model.qty) if model.qty is not None else None,
         gold=int(model.gold) if model.gold is not None else None,
         rain_only=model.rain_only,
-        seasons=list(model.seasons) if model.seasons else None,  # type: ignore[arg-type]
+        seasons=cast(list[Season], list(model.seasons)) if model.seasons else None,
     )
+
+
+def _requirement_index(requirement: BundleRequirementOut) -> int:
+    return requirement.index
 
 
 def _room_name(room: dict) -> LocalizedTextOut | None:
@@ -42,11 +50,14 @@ def _room_name(room: dict) -> LocalizedTextOut | None:
 
 def _bundle(bundle: Bundle) -> BundleOut:
     room = to_plain(bundle.room) if bundle.room else {}
-    requirements = [
-        _requirement(model)
-        for model in BaseModel.query(bundle.pk, BaseModel.sk.startswith("REQUIRES#"))
-        if isinstance(model, BundleRequirement)
-    ]
+    requirements = sorted(
+        (
+            _requirement(model)
+            for model in BaseModel.query(bundle.pk, BaseModel.sk.startswith("REQUIRES#"))
+            if isinstance(model, BundleRequirement)
+        ),
+        key=_requirement_index,
+    )
     return BundleOut(
         id=bundle.entity_id,
         name=localized_name(bundle),
@@ -54,8 +65,8 @@ def _bundle(bundle: Bundle) -> BundleOut:
         room_name=_room_name(room),
         remixed=bool(bundle.remixed),
         slots_required=int(bundle.slots_required or len(requirements)),
-        min_quality=bundle.quality,  # type: ignore[arg-type]
-        requirements=sorted(requirements, key=lambda r: r.index),
+        min_quality=cast(Quality | None, bundle.quality),
+        requirements=requirements,
     )
 
 
