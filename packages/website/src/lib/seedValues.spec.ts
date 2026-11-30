@@ -2,6 +2,7 @@ import type {
   PlantableOut,
   SeedValueOut,
 } from '../generated/stardew-valley-api/types.gen';
+import { textOf } from './messageText.spec-helpers';
 import {
   bestDestination,
   buildSeedRows,
@@ -14,7 +15,6 @@ import {
   loadSeedPrefs,
   saveSeedPrefs,
 } from './seedValues';
-import { textOf } from './messageText.spec-helpers';
 
 const crop = (id: string, ptBr: string): PlantableOut => ({
   id,
