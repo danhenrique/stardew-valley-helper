@@ -49,7 +49,7 @@ describe('AppShell', () => {
     await renderShell();
     const desktop = screen
       .getAllByRole('link')
-      .slice(0, 7)
+      .slice(0, 9)
       .map((link) => link.textContent);
     expect(desktop).toEqual([
       'Hoje',
@@ -57,8 +57,10 @@ describe('AppShell', () => {
       'Fazenda',
       'Sementes',
       'Peixes',
+      'Moradores',
       'Calendário',
       'Lojas',
+      'Progresso',
     ]);
     expect(screen.queryByRole('link', { name: 'Eventos' })).toBeNull();
     expect(screen.getAllByRole('link', { name: 'Hoje' })[0]).toHaveAttribute(
@@ -109,9 +111,9 @@ describe('AppShell', () => {
     ).toBeInTheDocument();
   });
 
-  it('should show the day control on desktop and in the mobile strip', async () => {
+  it('should show the day control once, in the strip under the bar', async () => {
     await renderShell();
-    expect(screen.getAllByText('controle do dia')).toHaveLength(2);
+    expect(screen.getAllByText('controle do dia')).toHaveLength(1);
   });
 
   it('should show the theme toggle when rendered', async () => {
@@ -156,7 +158,7 @@ describe('AppShell in English', () => {
     expect(
       screen
         .getAllByRole('link')
-        .slice(0, 7)
+        .slice(0, 9)
         .map((link) => link.textContent),
     ).toEqual([
       'Today',
@@ -164,8 +166,10 @@ describe('AppShell in English', () => {
       'Farm',
       'Seeds',
       'Fish',
+      'Villagers',
       'Calendar',
       'Shops',
+      'Progress',
     ]);
     expect(
       screen.getAllByRole('button', { name: 'Open user menu' })[0],

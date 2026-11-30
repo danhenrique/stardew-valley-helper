@@ -19,7 +19,7 @@ type PageRoute = {
 };
 
 /**
- * Renders `ui` inside a memory router that knows the events, shops, farming and calendar routes, so TanStack `Link`s
+ * Renders `ui` inside a memory router that knows the events, shops, farming, calendar, villagers and progress routes, so TanStack `Link`s
  * resolve. `pages` are extra routes (for example the page under test) rendered at `initialPath`.
  * Wrapped in `IntlTestProvider` with `locale`, or the locale of the `initialPath` prefix.
  * The locale stays fixed for the whole test: tests that navigate between `/x` and `/en/x` must
@@ -44,6 +44,9 @@ export const renderWithRouter = (
     '/{-$locale}/shops/$id',
     '/{-$locale}/farming',
     '/{-$locale}/calendar',
+    '/{-$locale}/villagers',
+    '/{-$locale}/villagers/$id',
+    '/{-$locale}/progress',
   ]
     .filter((path) => !pages.some((page) => page.path === path))
     .map((path) =>

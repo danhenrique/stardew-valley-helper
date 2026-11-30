@@ -14,12 +14,15 @@ import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$local
 import { Route as Char123LocaleChar125CalendarRouteImport } from './routes/{-$locale}/calendar'
 import { Route as Char123LocaleChar125FarmingRouteImport } from './routes/{-$locale}/farming'
 import { Route as Char123LocaleChar125FishRouteImport } from './routes/{-$locale}/fish'
+import { Route as Char123LocaleChar125ProgressRouteImport } from './routes/{-$locale}/progress'
 import { Route as Char123LocaleChar125SeedsRouteImport } from './routes/{-$locale}/seeds'
 import { Route as Char123LocaleChar125EventsIdRouteImport } from './routes/{-$locale}/events.$id'
 import { Route as Char123LocaleChar125FarmIndexRouteImport } from './routes/{-$locale}/farm.index'
 import { Route as Char123LocaleChar125FarmIdRouteImport } from './routes/{-$locale}/farm.$id'
 import { Route as Char123LocaleChar125ShopsIndexRouteImport } from './routes/{-$locale}/shops.index'
 import { Route as Char123LocaleChar125ShopsIdRouteImport } from './routes/{-$locale}/shops.$id'
+import { Route as Char123LocaleChar125VillagersIndexRouteImport } from './routes/{-$locale}/villagers.index'
+import { Route as Char123LocaleChar125VillagersIdRouteImport } from './routes/{-$locale}/villagers.$id'
 
 const Char123LocaleChar125RouteRoute =
   Char123LocaleChar125RouteRouteImport.update({
@@ -49,6 +52,12 @@ const Char123LocaleChar125FishRoute =
   Char123LocaleChar125FishRouteImport.update({
     id: '/fish',
     path: '/fish',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125ProgressRoute =
+  Char123LocaleChar125ProgressRouteImport.update({
+    id: '/progress',
+    path: '/progress',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 const Char123LocaleChar125SeedsRoute =
@@ -87,31 +96,49 @@ const Char123LocaleChar125ShopsIdRoute =
     path: '/shops/$id',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125VillagersIndexRoute =
+  Char123LocaleChar125VillagersIndexRouteImport.update({
+    id: '/villagers/',
+    path: '/villagers/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125VillagersIdRoute =
+  Char123LocaleChar125VillagersIdRouteImport.update({
+    id: '/villagers/$id',
+    path: '/villagers/$id',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/{-$locale}/calendar': typeof Char123LocaleChar125CalendarRoute
   '/{-$locale}/farming': typeof Char123LocaleChar125FarmingRoute
   '/{-$locale}/fish': typeof Char123LocaleChar125FishRoute
+  '/{-$locale}/progress': typeof Char123LocaleChar125ProgressRoute
   '/{-$locale}/seeds': typeof Char123LocaleChar125SeedsRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/events/$id': typeof Char123LocaleChar125EventsIdRoute
   '/{-$locale}/farm/$id': typeof Char123LocaleChar125FarmIdRoute
   '/{-$locale}/shops/$id': typeof Char123LocaleChar125ShopsIdRoute
+  '/{-$locale}/villagers/$id': typeof Char123LocaleChar125VillagersIdRoute
   '/{-$locale}/farm/': typeof Char123LocaleChar125FarmIndexRoute
   '/{-$locale}/shops/': typeof Char123LocaleChar125ShopsIndexRoute
+  '/{-$locale}/villagers/': typeof Char123LocaleChar125VillagersIndexRoute
 }
 export interface FileRoutesByTo {
   '/{-$locale}/calendar': typeof Char123LocaleChar125CalendarRoute
   '/{-$locale}/farming': typeof Char123LocaleChar125FarmingRoute
   '/{-$locale}/fish': typeof Char123LocaleChar125FishRoute
+  '/{-$locale}/progress': typeof Char123LocaleChar125ProgressRoute
   '/{-$locale}/seeds': typeof Char123LocaleChar125SeedsRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/events/$id': typeof Char123LocaleChar125EventsIdRoute
   '/{-$locale}/farm/$id': typeof Char123LocaleChar125FarmIdRoute
   '/{-$locale}/shops/$id': typeof Char123LocaleChar125ShopsIdRoute
+  '/{-$locale}/villagers/$id': typeof Char123LocaleChar125VillagersIdRoute
   '/{-$locale}/farm': typeof Char123LocaleChar125FarmIndexRoute
   '/{-$locale}/shops': typeof Char123LocaleChar125ShopsIndexRoute
+  '/{-$locale}/villagers': typeof Char123LocaleChar125VillagersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -119,13 +146,16 @@ export interface FileRoutesById {
   '/{-$locale}/calendar': typeof Char123LocaleChar125CalendarRoute
   '/{-$locale}/farming': typeof Char123LocaleChar125FarmingRoute
   '/{-$locale}/fish': typeof Char123LocaleChar125FishRoute
+  '/{-$locale}/progress': typeof Char123LocaleChar125ProgressRoute
   '/{-$locale}/seeds': typeof Char123LocaleChar125SeedsRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/events/$id': typeof Char123LocaleChar125EventsIdRoute
   '/{-$locale}/farm/$id': typeof Char123LocaleChar125FarmIdRoute
   '/{-$locale}/shops/$id': typeof Char123LocaleChar125ShopsIdRoute
+  '/{-$locale}/villagers/$id': typeof Char123LocaleChar125VillagersIdRoute
   '/{-$locale}/farm/': typeof Char123LocaleChar125FarmIndexRoute
   '/{-$locale}/shops/': typeof Char123LocaleChar125ShopsIndexRoute
+  '/{-$locale}/villagers/': typeof Char123LocaleChar125VillagersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -134,38 +164,47 @@ export interface FileRouteTypes {
     | '/{-$locale}/calendar'
     | '/{-$locale}/farming'
     | '/{-$locale}/fish'
+    | '/{-$locale}/progress'
     | '/{-$locale}/seeds'
     | '/{-$locale}/'
     | '/{-$locale}/events/$id'
     | '/{-$locale}/farm/$id'
     | '/{-$locale}/shops/$id'
+    | '/{-$locale}/villagers/$id'
     | '/{-$locale}/farm/'
     | '/{-$locale}/shops/'
+    | '/{-$locale}/villagers/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/{-$locale}/calendar'
     | '/{-$locale}/farming'
     | '/{-$locale}/fish'
+    | '/{-$locale}/progress'
     | '/{-$locale}/seeds'
     | '/{-$locale}'
     | '/{-$locale}/events/$id'
     | '/{-$locale}/farm/$id'
     | '/{-$locale}/shops/$id'
+    | '/{-$locale}/villagers/$id'
     | '/{-$locale}/farm'
     | '/{-$locale}/shops'
+    | '/{-$locale}/villagers'
   id:
     | '__root__'
     | '/{-$locale}'
     | '/{-$locale}/calendar'
     | '/{-$locale}/farming'
     | '/{-$locale}/fish'
+    | '/{-$locale}/progress'
     | '/{-$locale}/seeds'
     | '/{-$locale}/'
     | '/{-$locale}/events/$id'
     | '/{-$locale}/farm/$id'
     | '/{-$locale}/shops/$id'
+    | '/{-$locale}/villagers/$id'
     | '/{-$locale}/farm/'
     | '/{-$locale}/shops/'
+    | '/{-$locale}/villagers/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -207,6 +246,13 @@ declare module '@tanstack/react-router' {
       path: '/fish'
       fullPath: '/{-$locale}/fish'
       preLoaderRoute: typeof Char123LocaleChar125FishRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/progress': {
+      id: '/{-$locale}/progress'
+      path: '/progress'
+      fullPath: '/{-$locale}/progress'
+      preLoaderRoute: typeof Char123LocaleChar125ProgressRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/seeds': {
@@ -251,6 +297,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125ShopsIdRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/villagers/': {
+      id: '/{-$locale}/villagers/'
+      path: '/villagers'
+      fullPath: '/{-$locale}/villagers/'
+      preLoaderRoute: typeof Char123LocaleChar125VillagersIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/villagers/$id': {
+      id: '/{-$locale}/villagers/$id'
+      path: '/villagers/$id'
+      fullPath: '/{-$locale}/villagers/$id'
+      preLoaderRoute: typeof Char123LocaleChar125VillagersIdRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
   }
 }
 
@@ -258,13 +318,16 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125CalendarRoute: typeof Char123LocaleChar125CalendarRoute
   Char123LocaleChar125FarmingRoute: typeof Char123LocaleChar125FarmingRoute
   Char123LocaleChar125FishRoute: typeof Char123LocaleChar125FishRoute
+  Char123LocaleChar125ProgressRoute: typeof Char123LocaleChar125ProgressRoute
   Char123LocaleChar125SeedsRoute: typeof Char123LocaleChar125SeedsRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
   Char123LocaleChar125EventsIdRoute: typeof Char123LocaleChar125EventsIdRoute
   Char123LocaleChar125FarmIdRoute: typeof Char123LocaleChar125FarmIdRoute
   Char123LocaleChar125ShopsIdRoute: typeof Char123LocaleChar125ShopsIdRoute
+  Char123LocaleChar125VillagersIdRoute: typeof Char123LocaleChar125VillagersIdRoute
   Char123LocaleChar125FarmIndexRoute: typeof Char123LocaleChar125FarmIndexRoute
   Char123LocaleChar125ShopsIndexRoute: typeof Char123LocaleChar125ShopsIndexRoute
+  Char123LocaleChar125VillagersIndexRoute: typeof Char123LocaleChar125VillagersIndexRoute
 }
 
 const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChildren =
@@ -272,13 +335,17 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125CalendarRoute: Char123LocaleChar125CalendarRoute,
     Char123LocaleChar125FarmingRoute: Char123LocaleChar125FarmingRoute,
     Char123LocaleChar125FishRoute: Char123LocaleChar125FishRoute,
+    Char123LocaleChar125ProgressRoute: Char123LocaleChar125ProgressRoute,
     Char123LocaleChar125SeedsRoute: Char123LocaleChar125SeedsRoute,
     Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
     Char123LocaleChar125EventsIdRoute: Char123LocaleChar125EventsIdRoute,
     Char123LocaleChar125FarmIdRoute: Char123LocaleChar125FarmIdRoute,
     Char123LocaleChar125ShopsIdRoute: Char123LocaleChar125ShopsIdRoute,
+    Char123LocaleChar125VillagersIdRoute: Char123LocaleChar125VillagersIdRoute,
     Char123LocaleChar125FarmIndexRoute: Char123LocaleChar125FarmIndexRoute,
     Char123LocaleChar125ShopsIndexRoute: Char123LocaleChar125ShopsIndexRoute,
+    Char123LocaleChar125VillagersIndexRoute:
+      Char123LocaleChar125VillagersIndexRoute,
   }
 
 const Char123LocaleChar125RouteRouteWithChildren =

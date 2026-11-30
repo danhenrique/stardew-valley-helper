@@ -13,6 +13,7 @@ import { buildReminders } from '../lib/reminders';
 import type { ValueFertilizer, ValueMode } from '../lib/seedValues';
 import { buildOffers } from '../lib/shopCatalog';
 import { buildShops } from '../lib/shops';
+import { buildVillagers, movieTastes } from '../lib/villagers';
 import { useStardewValleyApi } from './useStardewValleyApi';
 
 export const SPEED_FERTILIZER_IDS = [
@@ -300,4 +301,62 @@ export const useShopOffers = (shopId: string, enabled: boolean) => {
   const relations = query.data?.relations;
   const offers = useMemo(() => buildOffers(relations ?? []), [relations]);
   return { status: query.status, offers };
+};
+
+/** Every villager with birthday and marriage flag; static game data. */
+export const useVillagers = () => {
+  const api = useStardewValleyApi();
+  const query = useQuery({
+    ...api.listGameEntities.queryOptions({ type: 'villagers' }),
+    staleTime: Infinity,
+  });
+  const data = useMemo(
+    () => (query.data ? buildVillagers(query.data) : undefined),
+    [query.data],
+  );
+  return { data, isPending: query.isPending, isError: query.isError };
+};
+
+/** One villager with every gift taste and movie theater taste; `notFound` for an unknown id. */
+export const useVillager = (villagerId: string) => {
+  const api = useStardewValleyApi();
+  const query = useQuery({
+    ...api.getGameEntity.queryOptions({ type: 'villagers', id: villagerId }),
+    staleTime: Infinity,
+    retry: false,
+  });
+  const data = useMemo(() => {
+    if (!query.data) return undefined;
+    const relations = query.data.relations ?? [];
+    const [villager] = buildVillagers([query.data]);
+    return {
+      villager,
+      gifts: giftTastes(relations),
+      movies: movieTastes(relations),
+    };
+  }, [query.data]);
+  const notFound = (query.error as { status?: unknown } | null)?.status === 404;
+  return { data, isPending: query.isPending, isError: query.isError, notFound };
+};
+
+/** Gift tastes shared by most villagers; static game data. */
+export const useUniversalGifts = () => {
+  const api = useStardewValleyApi();
+  const query = useQuery({
+    ...api.listUniversalGifts.queryOptions(),
+    staleTime: Infinity,
+  });
+  const tastes = useMemo(() => giftTastes(query.data ?? []), [query.data]);
+  return { status: query.status, tastes };
+};
+
+/** Movie names by id (movies are not part of /game/names); static game data. */
+export const useMovieNames = () => {
+  const api = useStardewValleyApi();
+  return useQuery({
+    ...api.listGameEntities.queryOptions({ type: 'movies' }),
+    staleTime: Infinity,
+    select: (entities: GameEntityOut[]) =>
+      Object.fromEntries(entities.map((entity) => [entity.id, entity.name])),
+  });
 };

@@ -153,6 +153,8 @@ describe('message files', () => {
         'calendar',
         'events',
         'shops',
+        'villagers',
+        'progress',
         'labels',
         'errors',
         'notFound',

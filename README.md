@@ -1,8 +1,11 @@
 # Stardew Valley Helper
 
 Helper website for Stardew Valley players. Players register planted seeds and saplings and get the
-first harvest, regrowth harvests and season-end death computed for the current in-game date. The
-whole game dataset lives in a single DynamoDB table, imported once from `packages/db/data`.
+first harvest, regrowth harvests and season-end death computed for the current in-game date. They
+can also look up villagers (birthdays, gift tastes, universal gifts, movie theater tastes) and track
+their save's progress (Community Center bundles, standard or remixed, museum donations, cooking and
+crafting recipes, monster goals and achievements). The whole game dataset lives in a single
+DynamoDB table, imported once from `packages/db/data`.
 
 This repository was split out of `aws-danhenrique` on 2026-11-15. The production resources were kept
 as they were: the Terraform state moved to a new key, and nothing was recreated.

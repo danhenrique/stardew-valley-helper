@@ -47,8 +47,10 @@
     "farm": "Fazenda",
     "seeds": "Sementes",
     "fish": "Peixes",
+    "villagers": "Moradores",
     "calendar": "Calendário",
     "shops": "Lojas",
+    "progress": "Progresso",
     "openUserMenu": "Abrir menu do usuário",
     "openMainMenu": "Abrir menu principal",
     "signOut": "Sair",
@@ -586,6 +588,101 @@
       "except": "exceto {names}"
     },
     "hoursTwo": "{first} e {second}"
+  },
+  "villagers": {
+    "title": "Moradores",
+    "loading": "Carregando moradores...",
+    "loadError": "Não foi possível carregar os moradores. Recarregue a página.",
+    "search": "Buscar moradores",
+    "searchPlaceholder": "Nome do morador",
+    "filter": "Mostrar",
+    "filterAll": "Todos",
+    "filterMarriageable": "Casáveis",
+    "sort": "Ordenar por",
+    "sortBirthday": "Próximo aniversário",
+    "sortName": "Nome",
+    "empty": "Nenhum morador corresponde a estes filtros.",
+    "birthdayToday": "Aniversário hoje!",
+    "birthdayIn": "{days, plural, one {Aniversário amanhã} other {Aniversário em # dias}}",
+    "noBirthday": "Sem aniversário",
+    "marriageable": "Casável",
+    "lovedGifts": "Presentes adorados",
+    "universal": {
+      "title": "Presentes universais",
+      "description": "A maioria dos moradores reage do mesmo jeito a estes presentes, a não ser que a própria lista diga outra coisa.",
+      "loading": "Carregando presentes universais...",
+      "error": "Não foi possível carregar os presentes universais."
+    },
+    "detail": {
+      "back": "Todos os moradores",
+      "birthday": "Aniversário",
+      "status": "Casamento",
+      "notMarriageable": "Não é casável",
+      "gifts": "Gostos de presentes",
+      "noGifts": "Nenhum gosto de presente registrado.",
+      "movies": "Cinema",
+      "lovedMovies": "Filmes adorados",
+      "likedMovies": "Filmes de que gosta",
+      "lovedSnacks": "Lanches adorados",
+      "likedSnacks": "Lanches de que gosta",
+      "noMovies": "Nenhuma preferência de cinema registrada.",
+      "notFound": "Morador não encontrado.",
+      "loadError": "Não foi possível carregar este morador. Recarregue a página."
+    }
+  },
+  "progress": {
+    "title": "Progresso",
+    "intro": "Marque o que você já fez no seu jogo. O progresso fica salvo na sua conta.",
+    "sections": "Seções do progresso",
+    "chooseSection": "Escolha uma seção",
+    "loading": "Carregando progresso...",
+    "loadError": "Não foi possível carregar seu progresso. Recarregue a página.",
+    "tabs": {
+      "bundles": "Centro Comunitário",
+      "museum": "Museu",
+      "cooking": "Culinária",
+      "crafting": "Criação",
+      "monsters": "Metas de monstros",
+      "achievements": "Conquistas"
+    },
+    "summary": "{done} de {total} · {percent}%",
+    "summaryLabel": "{title}: {done} de {total} concluídos",
+    "hideDone": "Ocultar concluídos",
+    "hideDoneHint": "Mostra só o que ainda falta.",
+    "allDone": "Tudo aqui está concluído!",
+    "bundles": {
+      "mode": "Conjuntos",
+      "standard": "Padrão",
+      "remixed": "Remixados",
+      "remixedHint": "Com conjuntos remixados, o jogo escolhe só alguns destes conjuntos para cada sala. Marque os que aparecem no seu Centro Comunitário.",
+      "slots": "{checked} de {required}",
+      "complete": "Completo",
+      "gold": "{amount}g",
+      "qty": "×{qty}",
+      "minQuality": "{quality} ou melhor",
+      "rainOnly": "Só com chuva",
+      "summary": "{done} de {total} conjuntos · {percent}%",
+      "loadError": "Não foi possível carregar os conjuntos. Recarregue a página."
+    },
+    "museum": {
+      "artifacts": "Artefatos",
+      "minerals": "Minerais",
+      "loadError": "Não foi possível carregar a coleção do museu. Recarregue a página."
+    },
+    "recipes": {
+      "ingredients": "Ingredientes de {name}",
+      "anyOf": "Qualquer um de: {names}",
+      "anyCategory": "Qualquer {name}",
+      "loadError": "Não foi possível carregar as receitas. Recarregue a página."
+    },
+    "monsters": {
+      "kills": "{count, plural, one {# abate} other {# abates}}",
+      "reward": "Recompensa: {name}",
+      "loadError": "Não foi possível carregar as metas de monstros. Recarregue a página."
+    },
+    "achievements": {
+      "loadError": "Não foi possível carregar as conquistas. Recarregue a página."
+    }
   },
   "labels": {
     "season": {

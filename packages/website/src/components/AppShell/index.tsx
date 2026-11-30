@@ -28,14 +28,16 @@ const NAVIGATION = [
   { key: 'farm', to: '/{-$locale}/farm' },
   { key: 'seeds', to: '/{-$locale}/seeds' },
   { key: 'fish', to: '/{-$locale}/fish' },
+  { key: 'villagers', to: '/{-$locale}/villagers' },
   { key: 'calendar', to: '/{-$locale}/calendar' },
   { key: 'shops', to: '/{-$locale}/shops' },
+  { key: 'progress', to: '/{-$locale}/progress' },
 ] as const;
 
 type AppShellProps = PropsWithChildren<{
   userName?: string;
   onSignOut: () => void;
-  /** Game day control: next to the user menu on wide screens (xl), a strip under the bar below that. */
+  /** Game day control, in a strip under the bar (nine links leave no room for it beside them). */
   dayNav?: ReactNode;
 }>;
 
@@ -67,7 +69,7 @@ export const AppShell = ({
                   Stardew Helper
                 </span>
               </div>
-              <div className="hidden sm:-my-px sm:ml-6 sm:flex sm:space-x-8">
+              <div className="hidden xl:-my-px xl:ml-6 xl:flex xl:space-x-6">
                 {NAVIGATION.map((item) => (
                   <LocaleLink
                     key={item.key}
@@ -87,8 +89,7 @@ export const AppShell = ({
                 ))}
               </div>
             </div>
-            <div className="hidden sm:ml-6 sm:flex sm:items-center">
-              {dayNav && <div className="mr-4 hidden xl:block">{dayNav}</div>}
+            <div className="hidden xl:ml-6 xl:flex xl:items-center">
               <div className="flex items-center gap-3">
                 <LanguageSwitcher />
                 <ThemeToggle />
@@ -123,7 +124,7 @@ export const AppShell = ({
                 </MenuItems>
               </Menu>
             </div>
-            <div className="-mr-2 flex items-center gap-2 sm:hidden">
+            <div className="-mr-2 flex items-center gap-2 xl:hidden">
               <LanguageSwitcher />
               <ThemeToggle />
               <DisclosureButton
@@ -145,12 +146,12 @@ export const AppShell = ({
           </div>
         </div>
         {dayNav && (
-          <div className="flex justify-center border-t border-gray-200 px-4 py-2 xl:hidden dark:border-white/10">
+          <div className="flex justify-center border-t border-gray-200 px-4 py-2 dark:border-white/10">
             {dayNav}
           </div>
         )}
 
-        <DisclosurePanel className="sm:hidden">
+        <DisclosurePanel className="xl:hidden">
           <div className="space-y-1 pt-2 pb-3">
             {NAVIGATION.map((item) => (
               <DisclosureButton
