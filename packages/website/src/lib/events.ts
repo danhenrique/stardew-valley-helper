@@ -6,6 +6,7 @@ import type {
 } from '../generated/stardew-valley-api/types.gen';
 import { localizedName, SEASONS } from './i18n';
 import { LOCALES } from './locale';
+import { foldText } from './text';
 
 export type EventKind = 'festival' | 'birthday' | 'cropDeadline' | 'foraging';
 
@@ -196,22 +197,18 @@ export const findEvent = (
   id: string,
 ): FixedEvent | undefined => events.find((e) => e.id === id);
 
-/** Lowercase text without accents, for case- and accent-insensitive matching. */
-export const normalizeText = (text: string): string =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
 /** Events of the given kind (any when undefined) whose name contains the query. */
 export const filterEvents = (
   events: FixedEvent[],
   filters: { kind?: EventKind; query?: string },
 ): FixedEvent[] => {
-  const query = normalizeText(filters.query?.trim() ?? '');
+  const query = foldText(filters.query ?? '');
   return events.filter(
     (e) =>
       (!filters.kind || e.kind === filters.kind) &&
       (!query ||
         LOCALES.some((locale) =>
-          normalizeText(localizedName(e.name, locale)).includes(query),
+          foldText(localizedName(e.name, locale)).includes(query),
         )),
   );
 };

@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { Fragment, useId, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 import type { Catalog, PlannerObjectDef } from '../../lib/farmPlanner/types';
+import { foldText } from '../../lib/text';
 import { GameIcon } from '../GameIcon';
 import { useLabels } from '../useLabels';
 import {
@@ -36,12 +37,9 @@ const writeCollapsed = (ids: Set<string>) => {
   }
 };
 
-const normalize = (text: string) =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
 /** Matches the localized name or the id (so English terms like "spr" still find sprinklers). */
 const matches = (def: PlannerObjectDef, query: string) =>
-  normalize(def.name).includes(query) || def.id.includes(query);
+  foldText(def.name).includes(query) || def.id.includes(query);
 
 type PaletteProps = {
   catalog: Catalog;
@@ -58,7 +56,7 @@ export function Palette({ catalog, activeId, onPick }: PaletteProps) {
   const groupIdPrefix = useId();
   const [search, setSearch] = useState('');
   const [collapsed, setCollapsed] = useState(readCollapsed);
-  const query = normalize(search.trim());
+  const query = foldText(search);
 
   const groups = useMemo(() => {
     const collator = new Intl.Collator(locale);

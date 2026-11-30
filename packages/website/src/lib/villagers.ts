@@ -4,9 +4,9 @@ import type {
   RelationOut,
   Season,
 } from '../generated/stardew-valley-api/types.gen';
-import { normalizeText } from './events';
 import { SEASONS } from './i18n';
 import { LOCALES, type LocalizedText, localizedText } from './locale';
+import { foldText } from './text';
 
 export type Villager = {
   id: string;
@@ -81,7 +81,7 @@ export const listVillagers = (
     locale: (typeof LOCALES)[number];
   },
 ): Villager[] => {
-  const query = normalizeText(options.query.trim());
+  const query = foldText(options.query);
   const byName = (a: Villager, b: Villager) =>
     nameIn(a, options.locale).localeCompare(
       nameIn(b, options.locale),
@@ -97,7 +97,7 @@ export const listVillagers = (
         (options.filter === 'all' || villager.marriageable) &&
         (!query ||
           LOCALES.some((locale) =>
-            normalizeText(nameIn(villager, locale)).includes(query),
+            foldText(nameIn(villager, locale)).includes(query),
           )),
     )
     .sort((a, b) =>
