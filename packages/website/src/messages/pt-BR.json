@@ -43,8 +43,8 @@
   },
   "nav": {
     "today": "Hoje",
-    "farming": "Produção",
-    "farm": "Fazenda",
+    "farming": "Plantios e máquinas",
+    "farm": "Planejador da fazenda",
     "seeds": "Sementes",
     "fish": "Peixes",
     "villagers": "Moradores",
@@ -75,6 +75,21 @@
       "boat": "Barco para a Ilha Gengibre consertado",
       "boatHint": "Peixaria abre às 8:00",
       "loading": "Carregando a data do jogo..."
+    },
+    "groups": {
+      "myFarm": "Minha fazenda",
+      "guide": "Guia"
+    },
+    "descriptions": {
+      "today": "O que fazer hoje no jogo",
+      "farming": "Colheitas e máquinas em andamento",
+      "farm": "Monte o layout da sua fazenda",
+      "progress": "Pacotes, museu, receitas e conquistas",
+      "calendar": "Festivais, aniversários e prazos",
+      "seeds": "Qual semente dá mais lucro",
+      "fish": "Onde e quando pescar cada peixe",
+      "villagers": "Presentes e aniversários",
+      "shops": "Horários e catálogos"
     }
   },
   "theme": {

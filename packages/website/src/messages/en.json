@@ -43,8 +43,8 @@
   },
   "nav": {
     "today": "Today",
-    "farming": "Farming",
-    "farm": "Farm",
+    "farming": "Crops & machines",
+    "farm": "Farm planner",
     "seeds": "Seeds",
     "fish": "Fish",
     "villagers": "Villagers",
@@ -75,6 +75,21 @@
       "boat": "Boat to Ginger Island repaired",
       "boatHint": "Willy's Fish Shop opens at 8:00",
       "loading": "Loading the game date..."
+    },
+    "groups": {
+      "myFarm": "My farm",
+      "guide": "Guide"
+    },
+    "descriptions": {
+      "today": "What to do in the game today",
+      "farming": "Your crops and machines in progress",
+      "farm": "Lay out your farm",
+      "progress": "Bundles, museum, recipes and achievements",
+      "calendar": "Festivals, birthdays and deadlines",
+      "seeds": "Which seed pays the most",
+      "fish": "Where and when to catch each fish",
+      "villagers": "Gifts and birthdays",
+      "shops": "Hours and catalogs"
     }
   },
   "theme": {

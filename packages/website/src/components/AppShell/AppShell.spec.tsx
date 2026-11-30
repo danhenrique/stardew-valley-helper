@@ -6,13 +6,18 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { localeFromPathname } from '../../lib/locale';
 import { IntlTestProvider } from '../renderWithIntl';
 import { AppShell } from '.';
 
-const renderShell = async (onSignOut = vi.fn(), initialPath = '/') => {
+const renderShell = async (
+  onSignOut = vi.fn(),
+  initialPath = '/',
+  search?: ReactNode,
+) => {
   const rootRoute = createRootRoute({
     component: () => (
       <IntlTestProvider locale={localeFromPathname(initialPath)}>
@@ -20,13 +25,24 @@ const renderShell = async (onSignOut = vi.fn(), initialPath = '/') => {
           userName="Jogador"
           onSignOut={onSignOut}
           dayNav={<p>controle do dia</p>}
+          search={search}
         >
           <Outlet />
         </AppShell>
       </IntlTestProvider>
     ),
   });
-  const routes = ['/', '/{-$locale}/seeds', '/{-$locale}/farming'].map((path) =>
+  const routes = [
+    '/',
+    '/{-$locale}/seeds',
+    '/{-$locale}/farming',
+    '/{-$locale}/farm',
+    '/{-$locale}/progress',
+    '/{-$locale}/calendar',
+    '/{-$locale}/fish',
+    '/{-$locale}/villagers',
+    '/{-$locale}/shops',
+  ].map((path) =>
     createRoute({
       getParentRoute: () => rootRoute,
       path,
@@ -44,60 +60,133 @@ const renderShell = async (onSignOut = vi.fn(), initialPath = '/') => {
   return onSignOut;
 };
 
+const openGroup = async (name: string) => {
+  await userEvent.click(screen.getByRole('button', { name }));
+};
+
 describe('AppShell', () => {
-  it('should show navigation links in order when rendered', async () => {
+  it('should show Today and the two group buttons in the bar when rendered', async () => {
     await renderShell();
-    const desktop = screen
-      .getAllByRole('link')
-      .slice(0, 9)
-      .map((link) => link.textContent);
-    expect(desktop).toEqual([
-      'Hoje',
-      'Produção',
-      'Fazenda',
-      'Sementes',
-      'Peixes',
-      'Moradores',
-      'Calendário',
-      'Lojas',
-      'Progresso',
-    ]);
-    expect(screen.queryByRole('link', { name: 'Eventos' })).toBeNull();
-    expect(screen.getAllByRole('link', { name: 'Hoje' })[0]).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Hoje' })).toHaveAttribute(
       'href',
       '/',
     );
     expect(
-      screen.getAllByRole('link', { name: 'Produção' })[0],
-    ).toHaveAttribute('href', '/farming');
+      screen.getByRole('button', { name: 'Minha fazenda' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Guia' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Sementes' })).toBeNull();
+  });
+
+  it('should list the group links with descriptions when a group opens', async () => {
+    await renderShell();
+    await openGroup('Guia');
+    const panel = await screen.findByTestId('nav-group-guide');
     expect(
-      screen.getAllByRole('link', { name: 'Sementes' })[0],
+      within(panel)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Calendário', 'Sementes', 'Peixes', 'Moradores', 'Lojas']);
+    expect(
+      within(panel).getByText('Qual semente dá mais lucro'),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getByRole('link', { name: 'Sementes' }),
     ).toHaveAttribute('href', '/seeds');
+  });
+
+  it('should list the My farm links when that group opens', async () => {
+    await renderShell();
+    await openGroup('Minha fazenda');
+    const panel = await screen.findByTestId('nav-group-myFarm');
+    expect(
+      within(panel)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/farming', '/farm', '/progress']);
+    expect(
+      within(panel).getByRole('link', { name: 'Plantios e máquinas' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should close the group when a link is chosen', async () => {
+    await renderShell();
+    await openGroup('Guia');
+    await userEvent.click(
+      within(await screen.findByTestId('nav-group-guide')).getByRole('link', {
+        name: 'Sementes',
+      }),
+    );
+    expect(await screen.findByText('page /seeds')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByTestId('nav-group-guide')).toBeNull(),
+    );
+  });
+
+  it('should mark the group and the link when the current page is inside it', async () => {
+    await renderShell(vi.fn(), '/seeds');
+    const guide = screen.getByRole('button', { name: 'Guia' });
+    expect(guide).toHaveClass('border-green-600');
+    expect(
+      screen.getByRole('button', { name: 'Minha fazenda' }),
+    ).not.toHaveClass('border-green-600');
+    await openGroup('Guia');
+    expect(
+      within(await screen.findByTestId('nav-group-guide')).getByRole('link', {
+        name: 'Sementes',
+      }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 
   it('should keep the open tab in the link of the current page', async () => {
     await renderShell(vi.fn(), '/farming?tab=machines');
-    expect(
-      screen.getAllByRole('link', { name: 'Produção' })[0],
-    ).toHaveAttribute('href', '/farming?tab=machines');
-    expect(
-      screen.getAllByRole('link', { name: 'Sementes' })[0],
-    ).toHaveAttribute('href', '/seeds');
-  });
-
-  it('should mark Produção as current on any of its tabs', async () => {
-    await renderShell(vi.fn(), '/farming?tab=machines');
-    expect(
-      screen.getAllByRole('link', { name: 'Produção' })[0],
-    ).toHaveAttribute('aria-current', 'page');
+    await openGroup('Minha fazenda');
+    const panel = await screen.findByTestId('nav-group-myFarm');
+    const farming = within(panel).getByRole('link', {
+      name: 'Plantios e máquinas',
+    });
+    expect(farming).toHaveAttribute('href', '/farming?tab=machines');
+    expect(farming).toHaveAttribute('aria-current', 'page');
   });
 
   it('should mark the current page when route matches', async () => {
     await renderShell();
-    expect(screen.getAllByRole('link', { name: 'Hoje' })[0]).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Hoje' })).toHaveAttribute(
       'aria-current',
       'page',
     );
+  });
+
+  it('should render the search slot when given', async () => {
+    await renderShell(vi.fn(), '/', <button type="button">buscar-slot</button>);
+    expect(
+      screen.getByRole('button', { name: 'buscar-slot' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should list the groups with headings when the mobile panel opens', async () => {
+    await renderShell();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Abrir menu principal' }),
+    );
+    const panel = await screen.findByTestId('nav-mobile');
+    expect(within(panel).getByText('Minha fazenda')).toBeInTheDocument();
+    expect(within(panel).getByText('Guia')).toBeInTheDocument();
+    expect(
+      within(panel)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual([
+      'Hoje',
+      'Plantios e máquinas',
+      'Planejador da fazenda',
+      'Progresso',
+      'Calendário',
+      'Sementes',
+      'Peixes',
+      'Moradores',
+      'Lojas',
+    ]);
   });
 
   it('should show the data license notice when rendered', async () => {
@@ -138,39 +227,30 @@ describe('AppShell', () => {
 describe('AppShell under the en locale', () => {
   it('should keep the en prefix in the links and mark the current page', async () => {
     await renderShell(vi.fn(), '/en/farming?tab=machines');
-    const farming = screen.getAllByRole('link', { name: 'Farming' })[0];
-    expect(farming).toHaveAttribute('href', '/en/farming?tab=machines');
-    expect(farming).toHaveAttribute('aria-current', 'page');
-    expect(screen.getAllByRole('link', { name: 'Seeds' })[0]).toHaveAttribute(
-      'href',
-      '/en/seeds',
-    );
-    expect(screen.getAllByRole('link', { name: 'Today' })[0]).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Today' })).toHaveAttribute(
       'href',
       '/en',
     );
+    await userEvent.click(screen.getByRole('button', { name: 'My farm' }));
+    const farming = within(
+      await screen.findByTestId('nav-group-myFarm'),
+    ).getByRole('link', { name: 'Crops & machines' });
+    expect(farming).toHaveAttribute('href', '/en/farming?tab=machines');
+    expect(farming).toHaveAttribute('aria-current', 'page');
   });
 });
 
 describe('AppShell in English', () => {
   it('should show the navigation, the user menu and the notice in English', async () => {
     await renderShell(vi.fn(), '/en/farming');
+    expect(screen.getByRole('button', { name: 'My farm' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Guide' }));
     expect(
-      screen
-        .getAllByRole('link')
-        .slice(0, 9)
-        .map((link) => link.textContent),
-    ).toEqual([
-      'Today',
-      'Farming',
-      'Farm',
-      'Seeds',
-      'Fish',
-      'Villagers',
-      'Calendar',
-      'Shops',
-      'Progress',
-    ]);
+      within(await screen.findByTestId('nav-group-guide')).getByRole('link', {
+        name: 'Seeds',
+      }),
+    ).toHaveAttribute('href', '/en/seeds');
+    expect(screen.getByText('Which seed pays the most')).toBeInTheDocument();
     expect(
       screen.getAllByRole('button', { name: 'Open user menu' })[0],
     ).toHaveAttribute('title', 'Open user menu');
