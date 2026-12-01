@@ -5,21 +5,16 @@ import {
   ChevronRightIcon,
 } from '@heroicons/react/20/solid';
 import { CloudRain } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import type { ProfileIn } from '../generated/stardew-valley-api/types.gen';
 import { canShiftDay, sameDate, shiftDay } from '../lib/gameDate';
-import {
-  type Profession,
-  professionFlags,
-  professionOf,
-} from '../lib/profession';
 import { GameDateFields } from './form/GameDateFields';
 import {
-  SegmentedButtons,
-  type SegmentedOption,
-} from './form/SegmentedButtons';
-import { Toggle } from './form/Toggle';
+  applyProgress,
+  ProgressFields,
+  progressDraftOf,
+} from './ProgressFields';
 import { useLabels } from './useLabels';
 
 // Adapted from Tailwind Plus application-ui-v4/react/elements/button-groups/02-icon-only.jsx
@@ -140,25 +135,8 @@ export const GameDayNav = ({ profile, onSave }: GameDayNavProps) => {
 const DayEditor = ({ profile, onSave }: GameDayNavProps) => {
   const t = useTranslations('nav.day');
   const tc = useTranslations('common');
-  const professionOptions = useMemo<SegmentedOption<Profession>[]>(
-    () => [
-      { value: 'none', label: t('professionNone') },
-      { value: 'agriculturist', label: t('professionAgriculturist') },
-      { value: 'artisan', label: t('professionArtisan') },
-    ],
-    [t],
-  );
   const [currentDate, setCurrentDate] = useState(profile.currentDate);
-  const [profession, setProfession] = useState<Profession>(
-    professionOf(profile),
-  );
-  const [communityCenterRestored, setCommunityCenterRestored] = useState(
-    Boolean(profile.communityCenterRestored),
-  );
-  const [keyToTown, setKeyToTown] = useState(Boolean(profile.keyToTown));
-  const [boatRepaired, setBoatRepaired] = useState(
-    Boolean(profile.boatRepaired),
-  );
+  const [progress, setProgress] = useState(() => progressDraftOf(profile));
 
   return (
     <div className="space-y-6">
@@ -167,47 +145,12 @@ const DayEditor = ({ profile, onSave }: GameDayNavProps) => {
         value={currentDate}
         onChange={setCurrentDate}
       />
-      <div>
-        <SegmentedButtons
-          label={t('profession')}
-          options={professionOptions}
-          value={profession}
-          onChange={setProfession}
-        />
-        <p className="mt-2 text-sm/6 text-gray-500 dark:text-gray-400">
-          {t('professionHint')}
-        </p>
-      </div>
-      <Toggle
-        label={t('communityCenter')}
-        description={t('communityCenterHint')}
-        checked={communityCenterRestored}
-        onChange={setCommunityCenterRestored}
-      />
-      <Toggle
-        label={t('keyToTown')}
-        description={t('keyToTownHint')}
-        checked={keyToTown}
-        onChange={setKeyToTown}
-      />
-      <Toggle
-        label={t('boat')}
-        description={t('boatHint')}
-        checked={boatRepaired}
-        onChange={setBoatRepaired}
-      />
+      <ProgressFields value={progress} onChange={setProgress} />
       <div className="flex justify-end">
         <button
           type="button"
           onClick={() =>
-            onSave({
-              ...profile,
-              currentDate,
-              ...professionFlags(profession),
-              communityCenterRestored,
-              keyToTown,
-              boatRepaired,
-            })
+            onSave(applyProgress({ ...profile, currentDate }, progress))
           }
           className="rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-green-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:bg-green-500 dark:hover:bg-green-400"
         >
