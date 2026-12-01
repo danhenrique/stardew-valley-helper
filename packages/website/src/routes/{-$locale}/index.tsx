@@ -6,6 +6,7 @@ import { BirthdayToday } from '../../components/BirthdayToday';
 import { DayAlerts } from '../../components/DayAlerts';
 import { machineCatalogStatus } from '../../components/MachineCatalogNotice';
 import { MachineDrawer } from '../../components/MachineDrawer';
+import { OnboardingDialog } from '../../components/Onboarding/OnboardingDialog';
 import { OpenShops } from '../../components/OpenShops';
 import { PlantingDrawer } from '../../components/PlantingDrawer';
 import {
@@ -16,6 +17,7 @@ import {
 import { TodayList } from '../../components/TodayList';
 import { TodayReminders } from '../../components/TodayReminders';
 import { UpcomingDays } from '../../components/UpcomingDays';
+import type { MeOut } from '../../generated/stardew-valley-api/types.gen';
 import {
   useFixedEvents,
   useMachines,
@@ -27,6 +29,33 @@ import {
 import { usePlantableNames } from '../../hooks/usePlantableNames';
 import { dayAlerts } from '../../lib/dayAlerts';
 import { eventsToday } from '../../lib/events';
+import { isFreshPlayer, onboardingDone } from '../../lib/onboarding';
+
+/**
+ * Welcomes a fresh player. Decided once, when the page first has the player's data: saving the
+ * profile makes the player non-fresh at once (optimistic update), and the dialog must stay on its
+ * last step; closing it keeps it closed even if the browser cannot store that.
+ */
+const HomeOnboarding = ({
+  me,
+  onAddPlanting,
+}: {
+  me: MeOut;
+  onAddPlanting: () => void;
+}) => {
+  const [open, setOpen] = useState(
+    () => !onboardingDone() && isFreshPlayer(me),
+  );
+  if (!open) return null;
+  return (
+    <OnboardingDialog
+      open
+      profile={me.profile}
+      onClose={() => setOpen(false)}
+      onAddPlanting={onAddPlanting}
+    />
+  );
+};
 
 export const Route = createFileRoute('/{-$locale}/')({
   component: TodayPage,
@@ -152,6 +181,7 @@ function TodayPage() {
           )}
         </div>
       </div>
+      <HomeOnboarding me={me.data} onAddPlanting={openDrawer} />
       <PlantingDrawer
         open={drawerOpen}
         editing={null}
