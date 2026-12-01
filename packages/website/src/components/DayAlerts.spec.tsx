@@ -96,7 +96,7 @@ describe('DayAlerts', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Ver plantios/ })).toHaveAttribute(
       'href',
-      '/farming',
+      '/farming?tab=plantings',
     );
   });
 

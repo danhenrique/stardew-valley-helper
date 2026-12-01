@@ -155,7 +155,11 @@ export const DayAlerts = ({
             tone="yellow"
             icon={ExclamationTriangleIcon}
             action={(className) => (
-              <LocaleLink to="/{-$locale}/farming" className={className}>
+              <LocaleLink
+                to="/{-$locale}/farming"
+                search={{ tab: 'plantings' }}
+                className={className}
+              >
                 {t('alerts.seePlantings')}
                 <Arrow />
               </LocaleLink>
