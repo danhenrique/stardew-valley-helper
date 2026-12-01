@@ -140,7 +140,7 @@ resource "aws_iam_role_policy" "guest_api_invoke" {
       {
         Effect   = "Allow"
         Action   = ["execute-api:Invoke"]
-        Resource = [for path in local.guest_api_paths : "${module.api.api_execution_arn}/*/GET/${path}"]
+        Resource = [for route in local.guest_api_routes : "${module.api.stage_execution_arn}${route}"]
       },
     ]
   })

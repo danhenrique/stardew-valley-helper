@@ -179,6 +179,12 @@ run "should_limit_guests_to_read_only_routes_when_planning_prod" {
     condition     = alltrue([for path in local.guest_api_paths : !strcontains(path, "/me")])
     error_message = "guests must never reach /me routes"
   }
+  # IAM's * spans "/": a leading wildcard before /GET/ would also match PUT /me/.../GET/fish.
+  # Each grant is the stage ARN followed by exactly GET/<path>.
+  assert {
+    condition     = alltrue([for route in local.guest_api_routes : startswith(route, "/GET/") && !strcontains(trimprefix(route, "/GET/"), "GET")])
+    error_message = "guest grants must be anchored as <stage ARN>/GET/<path>"
+  }
 }
 
 run "should_cap_api_requests_when_planning_prod" {

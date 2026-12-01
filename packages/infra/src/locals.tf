@@ -23,8 +23,8 @@ locals {
     lambda_log_retention_days = 30
   }
 
-  # A ceiling for the whole stage now that guests can call it: far above one player's use, low
-  # enough that abuse hits the limit instead of the bill.
+  # Stage throttling applies per route (method_path "*/*" gives every route its own bucket): far
+  # above one player's use, low enough that a script hammering a route hits the limit, not the bill.
   api_throttling = { rate = 20, burst = 40 }
 
   # Read-only game data routes a guest may call (GET only); every /me route needs a signed-in user.
@@ -38,4 +38,8 @@ locals {
     "recipes",
     "gifts/*",
   ]
+
+  # Grants appended to the stage execution ARN. IAM's * also matches "/", so the method is pinned
+  # right after the stage: "<stage>/*/GET/fish" would also match PUT /me/progress/GET/fish.
+  guest_api_routes = [for path in local.guest_api_paths : "/GET/${path}"]
 }
