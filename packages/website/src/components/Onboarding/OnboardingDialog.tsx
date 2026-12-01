@@ -10,7 +10,13 @@ import {
   MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
-import { type ComponentType, type SVGProps, useState } from 'react';
+import {
+  type ComponentType,
+  type SVGProps,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslations } from 'use-intl';
 import type { ProfileIn } from '../../generated/stardew-valley-api/types.gen';
 import { useUpdateProfile } from '../../hooks/useGameData';
@@ -106,16 +112,38 @@ export const OnboardingDialog = ({
     markOnboardingDone();
     onClose();
   };
+  // The API clears rain when the date changes, so the date and progress are saved first and
+  // the rain, when ticked, in a second save on the new date.
   const save = () => {
     setSaveFailed(false);
-    updateProfile.mutate(
-      applyProgress({ ...profile, currentDate, rainToday }, progress),
-      {
-        onSuccess: () => setStep(2),
-        onError: () => setSaveFailed(true),
-      },
+    const saved = applyProgress(
+      { ...profile, currentDate, rainToday: false },
+      progress,
     );
+    const done = () => setStep(2);
+    const failed = () => setSaveFailed(true);
+    updateProfile.mutate(saved, {
+      onSuccess: () =>
+        rainToday
+          ? updateProfile.mutate(
+              { ...saved, rainToday: true },
+              { onSuccess: done, onError: failed },
+            )
+          : done(),
+      onError: failed,
+    });
   };
+
+  // A new step replaces the buttons: focus its title so keyboards and screen readers follow.
+  const title = useRef<HTMLHeadingElement>(null);
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    title.current?.focus();
+  }, [step]);
 
   const titles = [t('dayTitle'), t('progressTitle'), t('doneTitle')];
 
@@ -135,7 +163,9 @@ export const OnboardingDialog = ({
             <div className="px-4 pt-5 sm:px-6 sm:pt-6">
               <DialogTitle
                 as="h2"
-                className="text-base font-semibold text-gray-900 dark:text-white"
+                ref={title}
+                tabIndex={-1}
+                className="text-base font-semibold text-gray-900 focus:outline-hidden dark:text-white"
               >
                 {titles[step]}
               </DialogTitle>

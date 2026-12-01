@@ -75,4 +75,18 @@ describe('onboarding storage', () => {
     expect(onboardingDone()).toBe(false);
     expect(() => markOnboardingDone()).not.toThrow();
   });
+
+  it('should stay done for this visit when storage cannot keep it', async () => {
+    vi.resetModules();
+    const fresh = await import('./onboarding');
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(fresh.onboardingDone()).toBe(false);
+    fresh.markOnboardingDone();
+    expect(fresh.onboardingDone()).toBe(true);
+  });
 });

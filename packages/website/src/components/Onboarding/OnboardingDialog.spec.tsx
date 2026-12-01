@@ -98,19 +98,43 @@ describe('OnboardingDialog', () => {
     await fillDate();
     await click('Artesão');
     await click('Salvar e continuar');
-    expect(mutate).toHaveBeenCalledWith(
-      {
-        ...PROFILE,
-        currentDate: { year: 1, season: 'spring', day: 13 },
-        rainToday: true,
-        artisan: true,
-      },
+    // The API clears rain when the date changes, so rain goes in a second save on the new date.
+    const saved = {
+      ...PROFILE,
+      currentDate: { year: 1, season: 'spring', day: 13 },
+      rainToday: false,
+      artisan: true,
+    };
+    expect(mutate).toHaveBeenNthCalledWith(1, saved, expect.any(Object));
+    expect(mutate).toHaveBeenNthCalledWith(
+      2,
+      { ...saved, rainToday: true },
       expect.any(Object),
     );
+    expect(mutate).toHaveBeenCalledTimes(2);
     expect(
       screen.getByRole('heading', { name: 'Tudo pronto!' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Passo 3 de 3')).toBeInTheDocument();
+  });
+
+  it('should save once when it does not rain', async () => {
+    mutate.mockImplementation((_profile, options) => options.onSuccess());
+    renderDialog();
+    await screen.findByRole('dialog');
+    await fillDate();
+    await click('Salvar e continuar');
+    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(mutate.mock.calls[0][0]).toMatchObject({ rainToday: false });
+  });
+
+  it('should move focus to the new step title when the step changes', async () => {
+    renderDialog();
+    await screen.findByRole('dialog');
+    await click('Continuar');
+    expect(
+      screen.getByRole('heading', { name: 'Seu progresso' }),
+    ).toHaveFocus();
   });
 
   it('should keep the draft and show the error when saving fails', async () => {
