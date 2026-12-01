@@ -56,6 +56,19 @@ describe('BirthdayToday', () => {
     expect(screen.getByText('+2 mais')).toBeInTheDocument();
   });
 
+  it('should open the full gifts modal when +N mais is tapped', async () => {
+    mocks.useVillagerGifts.mockReturnValue(
+      loving(Array.from({ length: 10 }, (_, i) => item(`gift-${i}`))),
+    );
+    await renderCard();
+    await userEvent.click(screen.getByRole('button', { name: '+2 mais' }));
+    expect(
+      await screen.findByRole('dialog', {
+        name: 'Aniversário de Aldeão Teste',
+      }),
+    ).toBeInTheDocument();
+  });
+
   it('should name a category gift when the loved entry is a category', async () => {
     mocks.useVillagerGifts.mockReturnValue(
       loving([{ kind: 'category', id: 'fruit', except: [] }]),

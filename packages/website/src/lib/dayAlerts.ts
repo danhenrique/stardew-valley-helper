@@ -1,10 +1,11 @@
 import type {
-  PlantableOut,
+  GameDateIn,
   PlantingOut,
   ProfileIn,
   Season,
 } from '../generated/stardew-valley-api/types.gen';
 import { eventsToday, type FixedEvent } from './events';
+import { sameDate } from './gameDate';
 import { SEASONS } from './i18n';
 
 /** Something the player should know as the game day starts. */
@@ -21,22 +22,32 @@ const LAST_DAY = 28;
 export const nextSeason = (season: Season): Season =>
   SEASONS[(SEASONS.indexOf(season) + 1) % SEASONS.length];
 
+/** Day 1 of the season after `today`'s (winter wraps to spring of the next year). */
+const nextSeasonStart = (today: GameDateIn): GameDateIn => ({
+  year: today.season === 'winter' ? today.year + 1 : today.year,
+  season: nextSeason(today.season),
+  day: 1,
+});
+
 /**
- * Farm crops that die when the season changes: those that do not grow in the next season.
- * Fruit trees, the greenhouse and Ginger Island keep growing; a missing location means the farm.
- * Plantings whose plantable is not in the data are not counted.
+ * Plantings that die at this change of season before giving their harvest. The API already
+ * computes death (`diesOn`, farm crops only) and leaves `firstHarvest` empty when the crop will
+ * not mature before it dies; harvested, regrowing, ready and dead plantings are not counted.
  */
 export const plantingsLostAtSeasonEnd = (
   plantings: readonly PlantingOut[],
-  plantables: readonly PlantableOut[],
-  season: Season,
+  today: GameDateIn,
 ): PlantingOut[] => {
-  const next = nextSeason(season);
-  return plantings.filter((planting) => {
-    if ((planting.location ?? 'farm') !== 'farm') return false;
-    const plantable = plantables.find((p) => p.id === planting.seedId);
-    return plantable?.kind === 'crop' && !plantable.seasons.includes(next);
-  });
+  const change = nextSeasonStart(today);
+  return plantings.filter(({ schedule }) =>
+    Boolean(
+      schedule &&
+        schedule.status === 'growing' &&
+        schedule.firstHarvest == null &&
+        schedule.diesOn &&
+        sameDate(schedule.diesOn, change),
+    ),
+  );
 };
 
 /** Alerts of the day in display order: rain, festivals, end of season. */
@@ -44,7 +55,6 @@ export const dayAlerts = (input: {
   profile: Pick<ProfileIn, 'currentDate' | 'rainToday'>;
   events: FixedEvent[];
   plantings: readonly PlantingOut[];
-  plantables: readonly PlantableOut[];
 }): DayAlert[] => {
   const { currentDate, rainToday } = input.profile;
   const alerts: DayAlert[] = [];
@@ -57,11 +67,7 @@ export const dayAlerts = (input: {
       kind: 'seasonEnd',
       daysLeft: LAST_DAY - currentDate.day,
       season: currentDate.season,
-      lost: plantingsLostAtSeasonEnd(
-        input.plantings,
-        input.plantables,
-        currentDate.season,
-      ).length,
+      lost: plantingsLostAtSeasonEnd(input.plantings, currentDate).length,
     });
   }
   return alerts;

@@ -11,6 +11,10 @@ import { LocaleLink } from './LocaleLink';
 import { SkeletonList } from './Skeleton';
 import { CARD } from './styles';
 
+// `py-2` gives the footer actions a finger-sized target on phones.
+const FOOTER_ACTION =
+  'py-2 text-green-700 hover:text-green-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:text-green-400 dark:hover:text-green-300';
+
 /** Loved gifts shown on the card; the rest is one click away in the gifts modal. */
 export const LOVED_LIMIT = 8;
 
@@ -73,26 +77,30 @@ export const BirthdayToday = ({ event }: { event: FixedEvent }) => {
                 ))}
               </ul>
               {hidden > 0 && (
-                <span className="text-sm text-gray-500 dark:text-gray-400">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(true)}
+                  className="rounded-md px-2 py-1 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white"
+                >
                   {t('moreGifts', { count: hidden })}
-                </span>
+                </button>
               )}
             </div>
           </>
         )}
       </div>
-      <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+      <div className="mt-3 flex flex-wrap gap-x-6 text-sm font-semibold">
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="text-green-700 hover:text-green-600 dark:text-green-400 dark:hover:text-green-300"
+          className={FOOTER_ACTION}
         >
           {t('allGifts')}
         </button>
         <LocaleLink
           to="/{-$locale}/villagers/$id"
           params={{ id: event.refId }}
-          className="text-green-700 hover:text-green-600 dark:text-green-400 dark:hover:text-green-300"
+          className={FOOTER_ACTION}
         >
           {t('villagerPage')}
         </LocaleLink>

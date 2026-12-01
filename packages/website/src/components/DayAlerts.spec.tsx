@@ -77,9 +77,9 @@ describe('DayAlerts', () => {
     );
     await alertsRegion();
     expect(
-      screen.getByText('Faltam 3 dias para o fim de Primavera.'),
+      screen.getByText('Faltam 3 dias para o fim da Primavera.'),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/não sobreviv/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/antes da colheita/)).not.toBeInTheDocument();
   });
 
   it('should say last day and the lost plantings when it is day 28', async () => {
@@ -90,14 +90,25 @@ describe('DayAlerts', () => {
       />,
     );
     await alertsRegion();
-    expect(screen.getByText('Último dia de Primavera.')).toBeInTheDocument();
+    expect(screen.getByText('Último dia da Primavera.')).toBeInTheDocument();
     expect(
-      screen.getByText('2 plantios não sobrevivem à troca de estação.'),
+      screen.getByText('2 plantios morrem antes da colheita.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Ver plantios/ })).toHaveAttribute(
       'href',
       '/farming?tab=plantings',
     );
+  });
+
+  it('should name winter with its article when winter ends', async () => {
+    renderWithRouter(
+      <DayAlerts
+        alerts={[{ kind: 'seasonEnd', daysLeft: 0, season: 'winter', lost: 0 }]}
+        season="winter"
+      />,
+    );
+    await alertsRegion();
+    expect(screen.getByText('Último dia do Inverno.')).toBeInTheDocument();
   });
 
   it('should use the English texts when the locale is en', async () => {
@@ -117,7 +128,7 @@ describe('DayAlerts', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('1 day left in Spring.')).toBeInTheDocument();
     expect(
-      screen.getByText("1 planting won't survive the change of season."),
+      screen.getByText('1 planting dies before its harvest.'),
     ).toBeInTheDocument();
   });
 });

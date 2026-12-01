@@ -159,9 +159,9 @@
       "festival": "Hoje tem {festival}.",
       "festivalShopsClosed": "Hoje tem {festival}, e as lojas fecham.",
       "seeEvent": "Ver evento",
-      "seasonEndIn": "{days, plural, one {Falta # dia} other {Faltam # dias}} para o fim de {season}.",
-      "seasonLastDay": "Último dia de {season}.",
-      "plantingsLost": "{count, plural, one {# plantio não sobrevive} other {# plantios não sobrevivem}} à troca de estação.",
+      "seasonEndIn": "{days, plural, one {Falta # dia} other {Faltam # dias}} para o fim {season, select, spring {da Primavera} summer {do Verão} fall {do Outono} other {do Inverno}}.",
+      "seasonLastDay": "Último dia {season, select, spring {da Primavera} summer {do Verão} fall {do Outono} other {do Inverno}}.",
+      "plantingsLost": "{count, plural, one {# plantio morre} other {# plantios morrem}} antes da colheita.",
       "seePlantings": "Ver plantios"
     }
   },

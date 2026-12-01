@@ -396,18 +396,21 @@ describe('Home route', () => {
     expect(screen.queryByText('Festival Teste')).not.toBeInTheDocument();
   });
 
-  it('should show the events loading notice in the Hoje card', async () => {
+  it('should show the home skeleton when the events are still loading', async () => {
     mocks.useFixedEvents.mockReturnValue({
       data: undefined,
       isPending: true,
       isError: false,
     });
-    await renderHome();
+    renderWithRouter(
+      <NotificationsProvider>
+        <Page />
+      </NotificationsProvider>,
+    );
+    expectLoading(await screen.findByText('Carregando o dia...'));
     expect(
-      screen.getByRole('heading', { name: 'Eventos' }),
-    ).toBeInTheDocument();
-    for (const label of screen.getAllByText('Carregando eventos...'))
-      expectLoading(label);
+      screen.queryByRole('heading', { level: 2, name: 'Hoje' }),
+    ).not.toBeInTheDocument();
   });
 
   it('should show the home skeleton while the player data loads', async () => {

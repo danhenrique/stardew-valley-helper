@@ -45,7 +45,9 @@ function TodayPage() {
   const names = usePlantableNames(plantables.data);
 
   const profile = me.data?.profile;
-  if (me.isPending || plantables.isPending) {
+  // Events decide the alerts and the birthday card above Hoje: waiting for them keeps the
+  // cards from jumping down after the player starts tapping.
+  if (me.isPending || plantables.isPending || events.isPending) {
     return (
       <Skeleton label={t('loading')} className="space-y-10">
         <SkeletonCardBody rows={3} />
@@ -69,7 +71,6 @@ function TodayPage() {
     profile,
     events: fixedEvents,
     plantings: me.data.plantings,
-    plantables: plantables.data,
   });
   const birthdays = eventsToday(fixedEvents, profile.currentDate).filter(
     (event) => event.kind === 'birthday',

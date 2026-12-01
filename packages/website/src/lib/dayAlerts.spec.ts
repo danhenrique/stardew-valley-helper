@@ -1,5 +1,4 @@
 import type {
-  PlantableOut,
   PlantingOut,
   Season,
 } from '../generated/stardew-valley-api/types.gen';
@@ -22,31 +21,23 @@ const festival = (
   ...(shopsClosed !== undefined && { shopsClosed }),
 });
 
-const plantable = (
-  id: string,
-  seasons: Season[],
-  kind: PlantableOut['kind'] = 'crop',
-): PlantableOut => ({ id, kind, seasons });
+type Schedule = NonNullable<PlantingOut['schedule']>;
 
-const planting = (
-  id: string,
-  seedId: string,
-  location?: PlantingOut['location'],
-): PlantingOut =>
+/** A planting as the API returns it: the schedule already says when (and whether) it dies. */
+const planting = (id: string, schedule: Partial<Schedule>): PlantingOut =>
   ({
     id,
-    seedId,
-    ...(location && { location }),
-    schedule: { status: 'growing' },
+    seedId: id,
+    schedule: {
+      status: 'growing',
+      firstHarvest: null,
+      diesOn: null,
+      harvests: [],
+      ...schedule,
+    },
   }) as PlantingOut;
 
-const PLANTABLES = [
-  plantable('parsnip', ['spring']),
-  plantable('coffee', ['spring', 'summer']),
-  plantable('cherry', ['spring'], 'fruit_tree'),
-  plantable('winter-root', ['winter']),
-  plantable('all-year', ['spring', 'winter']),
-];
+const SUMMER_1 = { year: 1, season: 'summer', day: 1 } as const;
 
 const input = (
   overrides: Partial<Parameters<typeof dayAlerts>[0]> = {},
@@ -54,7 +45,6 @@ const input = (
   profile: { currentDate: date('spring', 10), rainToday: false },
   events: [],
   plantings: [],
-  plantables: PLANTABLES,
   ...overrides,
 });
 
@@ -105,7 +95,7 @@ describe('dayAlerts', () => {
       input({
         profile: { currentDate: date('spring', 26), rainToday: true },
         events: [fair],
-        plantings: [planting('p1', 'parsnip', 'farm')],
+        plantings: [planting('p1', { diesOn: SUMMER_1 })],
       }),
     );
     expect(alerts.map((alert) => alert.kind)).toEqual([
@@ -118,51 +108,76 @@ describe('dayAlerts', () => {
 });
 
 describe('plantingsLostAtSeasonEnd', () => {
-  it('should count a single-season farm crop as lost when the season ends', () => {
+  const SPRING_26 = date('spring', 26);
+
+  it('should count a crop when it dies at this change of season before its harvest', () => {
     const lost = plantingsLostAtSeasonEnd(
-      [planting('p1', 'parsnip', 'farm')],
-      PLANTABLES,
-      'spring',
+      [planting('late', { status: 'growing', diesOn: SUMMER_1 })],
+      SPRING_26,
     );
-    expect(lost.map((p) => p.id)).toEqual(['p1']);
+    expect(lost.map((p) => p.id)).toEqual(['late']);
   });
 
-  it('should keep multi-season crops, fruit trees, greenhouse and island plantings when the season ends', () => {
+  it('should not count a crop when it was already harvested', () => {
     expect(
       plantingsLostAtSeasonEnd(
-        [
-          planting('coffee', 'coffee', 'farm'),
-          planting('tree', 'cherry', 'farm'),
-          planting('glass', 'parsnip', 'greenhouse'),
-          planting('island', 'parsnip', 'ginger-island'),
-          planting('unknown', 'not-in-data', 'farm'),
-        ],
-        PLANTABLES,
-        'spring',
+        [planting('done', { status: 'finished', diesOn: null })],
+        SPRING_26,
       ),
     ).toEqual([]);
   });
 
-  it('should count a planting without location as farm when it has none', () => {
+  it('should not count a crop when it matures before the season ends', () => {
     expect(
       plantingsLostAtSeasonEnd(
-        [planting('p1', 'parsnip')],
-        PLANTABLES,
-        'spring',
+        [
+          planting('soon', {
+            status: 'growing',
+            firstHarvest: date('spring', 28),
+            diesOn: SUMMER_1,
+          }),
+        ],
+        SPRING_26,
       ),
-    ).toHaveLength(1);
+    ).toEqual([]);
   });
 
-  it('should check spring when winter ends', () => {
+  it('should not count regrowing, ready or dead plantings when the season ends', () => {
+    expect(
+      plantingsLostAtSeasonEnd(
+        [
+          planting('berries', { status: 'regrowing', diesOn: SUMMER_1 }),
+          planting('ready', { status: 'ready', diesOn: SUMMER_1 }),
+          planting('dead', { status: 'dead', diesOn: date('spring', 1) }),
+        ],
+        SPRING_26,
+      ),
+    ).toEqual([]);
+  });
+
+  it('should not count a crop when it dies at a later change of season or never', () => {
+    expect(
+      plantingsLostAtSeasonEnd(
+        [
+          planting('coffee', { diesOn: { year: 1, season: 'fall', day: 1 } }),
+          planting('greenhouse', { diesOn: null }),
+        ],
+        SPRING_26,
+      ),
+    ).toEqual([]);
+  });
+
+  it('should check spring of the next year when winter ends', () => {
     expect(nextSeason('winter')).toBe('spring');
     expect(nextSeason('spring')).toBe('summer');
     const lost = plantingsLostAtSeasonEnd(
       [
-        planting('root', 'winter-root', 'farm'),
-        planting('all', 'all-year', 'farm'),
+        planting('root', { diesOn: { year: 2, season: 'spring', day: 1 } }),
+        planting('wrongYear', {
+          diesOn: { year: 1, season: 'spring', day: 1 },
+        }),
       ],
-      PLANTABLES,
-      'winter',
+      date('winter', 27),
     );
     expect(lost.map((p) => p.id)).toEqual(['root']);
   });

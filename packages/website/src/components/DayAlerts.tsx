@@ -16,7 +16,6 @@ import type { DayAlert } from '../lib/dayAlerts';
 import { localizedName } from '../lib/i18n';
 import { LocaleLink } from './LocaleLink';
 import { RainFishModal } from './RainFishModal';
-import { useLabels } from './useLabels';
 
 // Adapted from Tailwind Plus application-ui-v4/react/feedback/alerts/04-with-link-on-right.jsx:
 // sky for rain (as before), amber for festivals, yellow for the end of the season.
@@ -94,7 +93,6 @@ export const DayAlerts = ({
 }) => {
   const t = useTranslations('today');
   const locale = useLocale();
-  const labels = useLabels();
   const [rainFishOpen, setRainFishOpen] = useState(false);
   if (alerts.length === 0) return null;
 
@@ -148,7 +146,6 @@ export const DayAlerts = ({
             </Alert>
           );
         }
-        const seasonName = labels.season(alert.season);
         return (
           <Alert
             key="seasonEnd"
@@ -167,10 +164,10 @@ export const DayAlerts = ({
           >
             <p>
               {alert.daysLeft === 0
-                ? t('alerts.seasonLastDay', { season: seasonName })
+                ? t('alerts.seasonLastDay', { season: alert.season })
                 : t('alerts.seasonEndIn', {
                     days: alert.daysLeft,
-                    season: seasonName,
+                    season: alert.season,
                   })}
             </p>
             {alert.lost > 0 && (
