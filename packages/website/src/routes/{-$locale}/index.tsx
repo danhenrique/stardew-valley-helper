@@ -9,6 +9,7 @@ import { MachineDrawer } from '../../components/MachineDrawer';
 import { OnboardingDialog } from '../../components/Onboarding/OnboardingDialog';
 import { OpenShops } from '../../components/OpenShops';
 import { PlantingDrawer } from '../../components/PlantingDrawer';
+import { SignInPrompt } from '../../components/SignInPrompt';
 import {
   Skeleton,
   SkeletonCardBody,
@@ -27,6 +28,7 @@ import {
   useShops,
 } from '../../hooks/useGameData';
 import { usePlantableNames } from '../../hooks/usePlantableNames';
+import { useSession } from '../../hooks/useSession';
 import { dayAlerts } from '../../lib/dayAlerts';
 import { eventsToday } from '../../lib/events';
 import { isFreshPlayer, onboardingDone } from '../../lib/onboarding';
@@ -41,7 +43,7 @@ const HomeOnboarding = ({
   onAddPlanting,
 }: {
   me: MeOut;
-  onAddPlanting: () => void;
+  onAddPlanting?: () => void;
 }) => {
   const [open, setOpen] = useState(
     () => !onboardingDone() && isFreshPlayer(me),
@@ -63,6 +65,8 @@ export const Route = createFileRoute('/{-$locale}/')({
 
 function TodayPage() {
   const t = useTranslations('today');
+  // Guests get the whole day except their own plantings and machines (an account keeps those).
+  const guest = useSession().status === 'guest';
   const me = useMe();
   const plantables = usePlantables();
   const machines = useMachines();
@@ -120,20 +124,24 @@ function TodayPage() {
           </div>
         )}
         <div className="lg:col-span-2 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          <TodayList
-            plantings={me.data.plantings}
-            plantables={plantables.data}
-            names={names}
-            today={profile.currentDate}
-            profile={profile}
-            machines={playerMachines}
-            machineCatalog={machineCatalog}
-            machineCatalogStatus={machineCatalogStatus(machines)}
-            events={fixedEvents}
-            eventsStatus={machineCatalogStatus(events)}
-            onAddPlanting={openDrawer}
-            onAddMachine={() => setMachineDrawerOpen(true)}
-          />
+          {guest ? (
+            <SignInPrompt />
+          ) : (
+            <TodayList
+              plantings={me.data.plantings}
+              plantables={plantables.data}
+              names={names}
+              today={profile.currentDate}
+              profile={profile}
+              machines={playerMachines}
+              machineCatalog={machineCatalog}
+              machineCatalogStatus={machineCatalogStatus(machines)}
+              events={fixedEvents}
+              eventsStatus={machineCatalogStatus(events)}
+              onAddPlanting={openDrawer}
+              onAddMachine={() => setMachineDrawerOpen(true)}
+            />
+          )}
         </div>
         <div
           className={clsx(
@@ -181,7 +189,10 @@ function TodayPage() {
           )}
         </div>
       </div>
-      <HomeOnboarding me={me.data} onAddPlanting={openDrawer} />
+      <HomeOnboarding
+        me={me.data}
+        onAddPlanting={guest ? undefined : openDrawer}
+      />
       <PlantingDrawer
         open={drawerOpen}
         editing={null}

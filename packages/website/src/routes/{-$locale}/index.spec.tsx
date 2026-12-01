@@ -16,6 +16,7 @@ import {
   TEST_FESTIVAL,
 } from '../../components/testData';
 import type { PlantingOut } from '../../generated/stardew-valley-api/types.gen';
+import { setTestSession } from '../../hooks/testSession.spec-helpers';
 import { buildEvents } from '../../lib/events';
 import { buildReminders } from '../../lib/reminders';
 import { Route } from './index';
@@ -632,5 +633,34 @@ describe('Home route onboarding', () => {
       screen.queryByRole('dialog', { name: 'Em que dia você está no jogo?' }),
     ).not.toBeInTheDocument();
     vi.restoreAllMocks();
+  });
+});
+
+describe('Home route for guests', () => {
+  it('should invite guests to sign in instead of the Hoje card and keep the rest of the day', async () => {
+    setTestSession('guest');
+    raining(true);
+    renderWithRouter(
+      <NotificationsProvider>
+        <Page />
+      </NotificationsProvider>,
+    );
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Entre para salvar seus plantios e progresso',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 2, name: 'Hoje' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Alertas do dia' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Lojas abertas hoje' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Próximos dias' }),
+    ).toBeInTheDocument();
   });
 });

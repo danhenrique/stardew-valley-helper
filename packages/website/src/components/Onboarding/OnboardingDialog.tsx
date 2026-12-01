@@ -97,7 +97,8 @@ export const OnboardingDialog = ({
   open: boolean;
   profile: ProfileIn;
   onClose: () => void;
-  onAddPlanting: () => void;
+  /** Omitted when the player cannot add plantings (guests): the button is then hidden. */
+  onAddPlanting?: () => void;
 }) => {
   const t = useTranslations('onboarding');
   const tDay = useTranslations('nav.day');
@@ -259,16 +260,18 @@ export const OnboardingDialog = ({
                 )}
                 {step === 2 && (
                   <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        finish();
-                        onAddPlanting();
-                      }}
-                      className={SECONDARY}
-                    >
-                      {t('addPlanting')}
-                    </button>
+                    {onAddPlanting && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          finish();
+                          onAddPlanting();
+                        }}
+                        className={SECONDARY}
+                      >
+                        {t('addPlanting')}
+                      </button>
+                    )}
                     <button type="button" onClick={finish} className={PRIMARY}>
                       {t('goToday')}
                     </button>

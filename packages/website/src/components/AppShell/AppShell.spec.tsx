@@ -257,6 +257,40 @@ describe('AppShell mobile panel', () => {
   });
 });
 
+describe('AppShell for guests', () => {
+  it('should show Entrar instead of the user menu when nobody signed in', async () => {
+    const onSignIn = vi.fn();
+    const rootRoute = createRootRoute({
+      component: () => (
+        <IntlTestProvider>
+          <AppShell onSignOut={vi.fn()} onSignIn={onSignIn}>
+            <Outlet />
+          </AppShell>
+        </IntlTestProvider>
+      ),
+    });
+    const index = createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/',
+      component: () => <p>page /</p>,
+    });
+    render(
+      <RouterProvider
+        router={createRouter({
+          routeTree: rootRoute.addChildren([index]),
+          history: createMemoryHistory({ initialEntries: ['/'] }),
+        })}
+      />,
+    );
+    await screen.findByText('page /');
+    expect(
+      screen.queryByRole('button', { name: 'Abrir menu do usuário' }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Entrar' })[0]);
+    expect(onSignIn).toHaveBeenCalledOnce();
+  });
+});
+
 describe('AppShell under the en locale', () => {
   it('should keep the en prefix in the links and mark the current page', async () => {
     await renderShell(vi.fn(), '/en/farming?tab=machines');

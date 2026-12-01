@@ -10,6 +10,7 @@ import { GlobalSearch } from '../components/GlobalSearch';
 import { NotFoundPage } from '../components/NotFoundPage';
 import { NotificationsProvider } from '../components/Notifications';
 import { RouteIntlProvider } from '../components/RouteIntlProvider';
+import { useSession } from '../hooks/useSession';
 import { legacyRedirect } from '../lib/legacyRoutes';
 import {
   detectLocale,
@@ -34,6 +35,7 @@ const RootLayout = () => {
     clearStaleState();
   };
   const userName = user?.profile?.['cognito:username'];
+  const session = useSession();
 
   return (
     <RouteIntlProvider>
@@ -41,6 +43,7 @@ const RootLayout = () => {
         <AppShell
           userName={typeof userName === 'string' ? userName : undefined}
           onSignOut={signOut}
+          onSignIn={session.status === 'guest' ? session.signIn : undefined}
           dayNav={<GameDayNavContainer />}
           search={<GlobalSearch />}
         >

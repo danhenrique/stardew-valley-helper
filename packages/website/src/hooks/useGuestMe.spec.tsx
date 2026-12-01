@@ -4,12 +4,10 @@ import type { PropsWithChildren } from 'react';
 import { StardewValleyApiContext } from '../components/StardewValleyApiProvider';
 import type { StardewValleyApiOptionsProxy } from '../generated/stardew-valley-api/options-proxy.gen';
 import { saveGuestProfile } from '../lib/guestProfile';
+import { setTestSession } from './testSession.spec-helpers';
 import { useMe, useUpdateProfile } from './useGameData';
 
-const session = vi.hoisted(() => ({ status: 'guest' as string }));
-vi.mock('./useSession', () => ({
-  useSession: () => ({ status: session.status, signIn: vi.fn() }),
-}));
+beforeEach(() => setTestSession('guest'));
 
 const getMe = vi.fn(async () => ({ profile: {}, plantings: [] }));
 const updateProfile = vi.fn();
@@ -43,7 +41,6 @@ const setup = () => {
 afterEach(() => {
   localStorage.clear();
   vi.clearAllMocks();
-  session.status = 'guest';
 });
 
 describe('useMe for guests', () => {
@@ -64,7 +61,7 @@ describe('useMe for guests', () => {
   });
 
   it('should keep calling the API when signed in', async () => {
-    session.status = 'signedIn';
+    setTestSession('signedIn');
     const { wrapper } = setup();
     const { result } = renderHook(() => useMe(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -72,7 +69,7 @@ describe('useMe for guests', () => {
   });
 
   it('should wait without calling the API while the session loads', () => {
-    session.status = 'loading';
+    setTestSession('loading');
     const { wrapper } = setup();
     const { result } = renderHook(() => useMe(), { wrapper });
     expect(result.current.isPending).toBe(true);

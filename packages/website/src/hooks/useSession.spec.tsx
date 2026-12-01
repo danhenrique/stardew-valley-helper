@@ -1,5 +1,9 @@
 import { renderHook } from '@testing-library/react';
-import { useSession } from './useSession';
+import type * as SessionModule from './useSession';
+
+// test-setup mocks this hook for every other test; here the real one is under test.
+const { useSession } =
+  await vi.importActual<typeof SessionModule>('./useSession');
 
 const auth = vi.hoisted(() => ({
   value: {

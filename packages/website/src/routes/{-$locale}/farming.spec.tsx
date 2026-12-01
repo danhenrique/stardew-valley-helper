@@ -14,6 +14,7 @@ import {
   TEST_FESTIVAL,
 } from '../../components/testData';
 import type { MachineBatchOut } from '../../generated/stardew-valley-api/types.gen';
+import { setTestSession } from '../../hooks/testSession.spec-helpers';
 import { buildEvents } from '../../lib/events';
 import { parseFarmingSearch, Route } from './farming';
 
@@ -337,5 +338,17 @@ describe('Farming page in English', () => {
     expect(
       await screen.findByText('Could not load your data. Reload the page.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('Produção route for guests', () => {
+  it('should invite guests to sign in without loading their plantings when nobody signed in', async () => {
+    setTestSession('guest');
+    renderWithRouter(<FarmingPage />);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Produção' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+    expect(mocks.useMe).not.toHaveBeenCalled();
   });
 });

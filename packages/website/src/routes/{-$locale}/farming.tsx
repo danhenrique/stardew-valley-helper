@@ -3,6 +3,7 @@ import { useTranslations } from 'use-intl';
 import { useLocaleNavigate } from '../../components/LocaleLink';
 import { MachinesTab } from '../../components/MachinesTab';
 import { PlantingsTab } from '../../components/PlantingsTab';
+import { RequireSignIn } from '../../components/SignInPrompt';
 import {
   type UnderlineTab,
   UnderlineTabs,
@@ -19,8 +20,17 @@ export const parseFarmingSearch = (
 
 export const Route = createFileRoute('/{-$locale}/farming')({
   validateSearch: parseFarmingSearch,
-  component: FarmingPage,
+  component: FarmingRoute,
 });
+
+function FarmingRoute() {
+  const t = useTranslations('farming');
+  return (
+    <RequireSignIn title={t('title')}>
+      <FarmingPage />
+    </RequireSignIn>
+  );
+}
 
 function FarmingPage() {
   const { tab } = parseFarmingSearch(useSearch({ strict: false }));

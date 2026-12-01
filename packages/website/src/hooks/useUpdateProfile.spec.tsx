@@ -9,10 +9,6 @@ import type {
 } from '../generated/stardew-valley-api/types.gen';
 import { useUpdateProfile } from './useGameData';
 
-vi.mock('./useSession', () => ({
-  useSession: () => ({ status: 'signedIn', signIn: vi.fn() }),
-}));
-
 const ME_KEY = ['me'];
 const ME: MeOut = {
   profile: { currentDate: { year: 1, season: 'spring', day: 1 } },

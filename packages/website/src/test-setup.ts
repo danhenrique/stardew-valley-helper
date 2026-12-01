@@ -1,9 +1,20 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
+import { testSession } from './hooks/testSession.spec-helpers';
+
+// Pages read the session (signed in or guest) without an OIDC provider in tests.
+vi.mock('./hooks/useSession', () => ({
+  useSession: () => ({
+    status: testSession.status,
+    signIn: testSession.signIn,
+  }),
+}));
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  testSession.status = 'signedIn';
+  testSession.signIn.mockReset();
 });
 
 // jsdom has no ResizeObserver; Headless UI menus and listboxes use it for positioning.

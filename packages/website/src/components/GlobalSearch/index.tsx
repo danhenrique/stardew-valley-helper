@@ -9,6 +9,7 @@ import {
   useShops,
   useVillagers,
 } from '../../hooks/useGameData';
+import { useSession } from '../../hooks/useSession';
 import type { Locale } from '../../lib/locale';
 import { shortcutModifier } from '../../lib/platform';
 import {
@@ -127,7 +128,10 @@ export const GlobalSearch = () => {
       }),
     [tn],
   );
+  // Guests cannot add plantings or machines (an account keeps them), so they get no actions.
+  const guest = useSession().status === 'guest';
   const actions = useMemo(() => {
+    if (guest) return [];
     const name = (action: SearchAction) => {
       const label = t(`actions.${action}`);
       return { ptBr: label, en: label };
@@ -136,7 +140,7 @@ export const GlobalSearch = () => {
       addPlanting: name('addPlanting'),
       addMachine: name('addMachine'),
     });
-  }, [t]);
+  }, [t, guest]);
 
   const choose = (entry: SearchEntry) => {
     const next = pushRecent(recentRefs, entry);

@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { setTestSession } from '../../hooks/testSession.spec-helpers';
 import { buildVillagers } from '../../lib/villagers';
 import { renderWithRouter } from '../renderWithRouter';
 import { FISH, PLANTABLES, TEST_VILLAGER } from '../testData';
@@ -179,5 +180,20 @@ describe('GlobalSearch', () => {
     expect(
       JSON.parse(localStorage.getItem('stardew.searchRecent') ?? '[]'),
     ).toEqual([{ kind: 'action', id: 'addMachine' }]);
+  });
+});
+
+describe('GlobalSearch for guests', () => {
+  it('should hide the add actions when nobody signed in', async () => {
+    setTestSession('guest');
+    renderSearch();
+    await screen.findByLabelText('campo');
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await screen.findByRole('dialog');
+    expect(screen.queryByText('Ações')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('option', { name: /Adicionar plantio/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('Páginas')).toBeInTheDocument();
   });
 });

@@ -71,6 +71,8 @@ const MobileLink = ({
 type AppShellProps = PropsWithChildren<{
   userName?: string;
   onSignOut: () => void;
+  /** Set for guests: the user menu becomes an "Entrar" button. */
+  onSignIn?: () => void;
   /** Game day control, in a strip under the bar. */
   dayNav?: ReactNode;
   /** Search trigger, shown in the bar at every width. */
@@ -80,12 +82,14 @@ type AppShellProps = PropsWithChildren<{
 export const AppShell = ({
   userName,
   onSignOut,
+  onSignIn,
   dayNav,
   search,
   children,
 }: AppShellProps) => {
   const { pathname } = useLocation();
   const t = useTranslations('nav');
+  const tAuth = useTranslations('auth');
   // Compare without the locale prefix so `/en/farming` marks the same item as `/farming`.
   const withoutLocale = (path: string) =>
     path.replace(/^(\/en|\/\{-\$locale\})(?=\/|$)/, '') || '/';
@@ -137,35 +141,45 @@ export const AppShell = ({
                   <LanguageSwitcher />
                   <ThemeToggle />
                 </div>
-                <Menu as="div" className="relative ml-3">
-                  <MenuButton
-                    aria-label={t('openUserMenu')}
-                    title={t('openUserMenu')}
-                    className="relative flex max-w-xs items-center rounded-full text-gray-400 hover:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:hover:text-white"
+                {onSignIn ? (
+                  <button
+                    type="button"
+                    onClick={onSignIn}
+                    className="ml-3 rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-green-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:bg-green-500 dark:shadow-none dark:hover:bg-green-400"
                   >
-                    <span className="absolute -inset-1.5" />
-                    <UserCircleIcon aria-hidden="true" className="size-8" />
-                  </MenuButton>
-                  <MenuItems
-                    transition
-                    className="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white py-1 shadow-lg outline outline-black/5 transition data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-75 data-leave:ease-in dark:bg-gray-800 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
-                  >
-                    {userName && (
-                      <div className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
-                        {userName}
-                      </div>
-                    )}
-                    <MenuItem>
-                      <button
-                        type="button"
-                        onClick={onSignOut}
-                        className="block w-full px-4 py-2 text-left text-sm text-gray-700 data-focus:bg-gray-100 data-focus:outline-hidden dark:text-gray-300 dark:data-focus:bg-white/5"
-                      >
-                        {t('signOut')}
-                      </button>
-                    </MenuItem>
-                  </MenuItems>
-                </Menu>
+                    {tAuth('signIn')}
+                  </button>
+                ) : (
+                  <Menu as="div" className="relative ml-3">
+                    <MenuButton
+                      aria-label={t('openUserMenu')}
+                      title={t('openUserMenu')}
+                      className="relative flex max-w-xs items-center rounded-full text-gray-400 hover:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:hover:text-white"
+                    >
+                      <span className="absolute -inset-1.5" />
+                      <UserCircleIcon aria-hidden="true" className="size-8" />
+                    </MenuButton>
+                    <MenuItems
+                      transition
+                      className="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white py-1 shadow-lg outline outline-black/5 transition data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-75 data-leave:ease-in dark:bg-gray-800 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
+                    >
+                      {userName && (
+                        <div className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
+                          {userName}
+                        </div>
+                      )}
+                      <MenuItem>
+                        <button
+                          type="button"
+                          onClick={onSignOut}
+                          className="block w-full px-4 py-2 text-left text-sm text-gray-700 data-focus:bg-gray-100 data-focus:outline-hidden dark:text-gray-300 dark:data-focus:bg-white/5"
+                        >
+                          {t('signOut')}
+                        </button>
+                      </MenuItem>
+                    </MenuItems>
+                  </Menu>
+                )}
               </div>
               <div className="-mr-2 flex items-center gap-2 md:hidden">
                 <LanguageSwitcher />
@@ -215,21 +229,34 @@ export const AppShell = ({
             ))}
           </div>
           <div className="border-t border-gray-200 pt-4 pb-3 dark:border-gray-700">
-            {userName && (
-              <div className="px-4 text-base font-medium text-gray-800 dark:text-white">
-                {userName}
-              </div>
-            )}
-            <div className="mt-3 space-y-1">
+            {onSignIn ? (
               <DisclosureButton
                 as="button"
                 type="button"
-                onClick={onSignOut}
-                className="block w-full px-4 py-2 text-left text-base font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200"
+                onClick={onSignIn}
+                className="block w-full px-4 py-2 text-left text-base font-medium text-green-700 hover:bg-gray-100 dark:text-green-400 dark:hover:bg-white/5"
               >
-                {t('signOut')}
+                {tAuth('signIn')}
               </DisclosureButton>
-            </div>
+            ) : (
+              <>
+                {userName && (
+                  <div className="px-4 text-base font-medium text-gray-800 dark:text-white">
+                    {userName}
+                  </div>
+                )}
+                <div className="mt-3 space-y-1">
+                  <DisclosureButton
+                    as="button"
+                    type="button"
+                    onClick={onSignOut}
+                    className="block w-full px-4 py-2 text-left text-base font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200"
+                  >
+                    {t('signOut')}
+                  </DisclosureButton>
+                </div>
+              </>
+            )}
           </div>
         </DisclosurePanel>
       </Disclosure>

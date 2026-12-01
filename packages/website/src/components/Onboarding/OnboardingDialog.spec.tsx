@@ -173,6 +173,21 @@ describe('OnboardingDialog', () => {
     expect(localStorage.getItem('stardew.onboardingDone')).toBe('1');
   });
 
+  it('should not offer a first planting when the page gives no way to add one', async () => {
+    mutate.mockImplementation((_profile, options) => options.onSuccess());
+    renderWithIntl(
+      <OnboardingDialog open profile={PROFILE} onClose={vi.fn()} />,
+    );
+    await screen.findByRole('dialog');
+    await fillDate();
+    await click('Salvar e continuar');
+    expect(
+      within(dialog()).queryByRole('button', {
+        name: 'Adicionar primeiro plantio',
+      }),
+    ).not.toBeInTheDocument();
+  });
+
   it('should mark done when Ir para o Hoje is clicked', async () => {
     mutate.mockImplementation((_profile, options) => options.onSuccess());
     const { onClose } = renderDialog();
