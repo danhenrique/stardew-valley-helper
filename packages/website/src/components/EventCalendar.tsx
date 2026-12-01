@@ -245,6 +245,7 @@ export const EventCalendar = ({
                   key={day}
                   testId={`calendar-day-${day}`}
                   isToday={isToday}
+                  compact
                   markers={markersFor(day)}
                   header={
                     <button
@@ -256,7 +257,8 @@ export const EventCalendar = ({
                           current === day ? null : day,
                         )
                       }
-                      className="relative rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 in-data-is-today:flex in-data-is-today:size-6 in-data-is-today:items-center in-data-is-today:justify-center in-data-is-today:bg-green-600 in-data-is-today:font-semibold in-data-is-today:text-white aria-pressed:font-bold aria-pressed:underline dark:in-data-is-today:bg-green-500"
+                      // The ::after covers the cell, so tapping anywhere on it selects the day.
+                      className="rounded-full after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 in-data-is-today:flex in-data-is-today:size-6 in-data-is-today:items-center in-data-is-today:justify-center in-data-is-today:bg-green-600 in-data-is-today:font-semibold in-data-is-today:text-white aria-pressed:font-bold aria-pressed:underline dark:in-data-is-today:bg-green-500"
                     >
                       <time aria-hidden="true">{day}</time>
                     </button>

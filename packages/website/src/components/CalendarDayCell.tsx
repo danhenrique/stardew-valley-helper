@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 import type { CalendarMarker } from '../lib/calendarMarkers';
@@ -7,23 +8,39 @@ import { useLabels } from './useLabels';
 
 // Adapted from Tailwind Plus data-display/calendars/02-month-view.jsx (one day cell).
 
-const MarkerContent = ({ marker }: { marker: CalendarMarker }) => {
+const MarkerContent = ({
+  marker,
+  compact,
+}: {
+  marker: CalendarMarker;
+  compact: boolean;
+}) => {
   const labels = useLabels();
   const t = useTranslations('calendar');
   const label = labels.text(marker.label);
+  const sprite = marker.iconId && hasIcon(marker.iconId);
   return (
     <>
-      {marker.iconId && hasIcon(marker.iconId) ? (
-        <GameIcon id={marker.iconId} label={label} size="sm" />
+      {sprite ? (
+        <GameIcon id={marker.iconId as string} label={label} size="sm" />
       ) : (
         marker.Icon && (
           <marker.Icon aria-hidden="true" className="size-3 shrink-0" />
         )
       )}
+      {/* On a phone a compact marker with no icon still shows up, as a dot in its color. */}
+      {compact && !sprite && !marker.Icon && (
+        <span
+          aria-hidden="true"
+          className="size-1.5 shrink-0 rounded-full bg-current sm:hidden"
+        />
+      )}
       <span className="sr-only">
         {t('markerKind', { kind: labels.text(marker.kindLabel) })}
       </span>
-      <span className="truncate">{label}</span>
+      <span className={compact ? 'max-sm:sr-only sm:truncate' : 'truncate'}>
+        {label}
+      </span>
     </>
   );
 };
@@ -35,6 +52,8 @@ export const CalendarDayCell = ({
   markers,
   testId,
   renderMarker,
+  compact = false,
+  className,
 }: {
   header: ReactNode;
   isToday: boolean;
@@ -42,21 +61,37 @@ export const CalendarDayCell = ({
   testId?: string;
   /** Wraps a marker's content, e.g. in a link or a button; plain text by default. */
   renderMarker?: (marker: CalendarMarker, content: ReactNode) => ReactNode;
+  /** In a 7-column grid: below `sm` the markers show only their icon (label kept for screen readers). */
+  compact?: boolean;
+  className?: string;
 }) => (
   <div
     data-testid={testId}
     data-is-today={isToday ? '' : undefined}
-    className="group relative min-h-20 bg-white px-2 py-2 dark:bg-gray-900"
+    className={clsx(
+      'group relative min-h-20 bg-white px-2 py-2 dark:bg-gray-900',
+      className,
+    )}
   >
     {header}
     {markers.length > 0 && (
-      <ol className="mt-1 space-y-0.5">
+      <ol
+        className={clsx(
+          'mt-1 space-y-0.5',
+          compact &&
+            'max-sm:flex max-sm:flex-wrap max-sm:gap-0.5 max-sm:space-y-0',
+        )}
+      >
         {markers.map((marker) => {
-          const content = <MarkerContent marker={marker} />;
+          const content = <MarkerContent marker={marker} compact={compact} />;
           return (
             <li
               key={marker.key}
-              className={`flex items-center gap-1 rounded-sm px-1 font-medium ${marker.color}`}
+              className={clsx(
+                'flex items-center gap-1 rounded-sm px-1 font-medium',
+                compact && 'max-sm:px-0',
+                marker.color,
+              )}
             >
               {renderMarker ? renderMarker(marker, content) : content}
             </li>

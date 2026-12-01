@@ -68,6 +68,23 @@ const renderCalendar = async (
 };
 
 describe('EventCalendar', () => {
+  it('should cover the whole cell with the day button when the calendar renders', async () => {
+    await renderCalendar();
+    const day = screen.getByRole('button', { name: 'Dia 13' });
+    expect(day).toHaveClass('after:absolute', 'after:inset-0');
+    // Positioned against the cell, not the button, so the cover fills the cell.
+    expect(day).not.toHaveClass('relative');
+    expect(dayCell(13)).toHaveClass('relative');
+  });
+
+  it('should select the day when the cell is clicked', async () => {
+    await renderCalendar();
+    await userEvent.click(screen.getByRole('button', { name: 'Dia 13' }));
+    expect(
+      screen.getByRole('heading', { name: 'Primavera 13' }),
+    ).toBeInTheDocument();
+  });
+
   it('should show the season title and markers on their days', async () => {
     await renderCalendar();
     expect(
