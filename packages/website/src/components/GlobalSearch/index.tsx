@@ -10,6 +10,7 @@ import {
   useVillagers,
 } from '../../hooks/useGameData';
 import type { Locale } from '../../lib/locale';
+import { shortcutModifier } from '../../lib/platform';
 import {
   loadRecent,
   pushRecent,
@@ -90,9 +91,6 @@ const SearchSources = ({
   });
 };
 
-const isMac = () =>
-  typeof navigator !== 'undefined' && /mac/i.test(navigator.platform);
-
 /** Search button for the bar, the Ctrl+K / ⌘K / `/` shortcuts, the palette and its add drawers. */
 export const GlobalSearch = () => {
   const t = useTranslations('search');
@@ -158,7 +156,7 @@ export const GlobalSearch = () => {
     (navigate as unknown as (options: typeof target) => Promise<void>)(target);
   };
 
-  const key = isMac() ? '⌘' : 'Ctrl';
+  const key = shortcutModifier();
 
   return (
     <>

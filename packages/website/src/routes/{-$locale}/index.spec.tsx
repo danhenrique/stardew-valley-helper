@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectLoading } from '../../components/expectLoading';
 import { NotificationsProvider } from '../../components/Notifications';
@@ -67,6 +67,8 @@ const KEG_SOON = machineBatch({
 });
 
 beforeEach(() => {
+  // Most tests are about the dashboard: the onboarding has its own describe below.
+  localStorage.setItem('stardew.onboardingDone', '1');
   const mutation = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false };
   mocks.useMe.mockReturnValue({
     data: {
@@ -526,5 +528,109 @@ describe('Home route dashboard', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'Hoje' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('Home route onboarding', () => {
+  const FRESH = {
+    data: {
+      profile: {
+        currentDate: SPRING_1,
+        agriculturist: false,
+        artisan: false,
+        communityCenterRestored: false,
+        keyToTown: false,
+        boatRepaired: false,
+        rainToday: false,
+      },
+      plantings: [],
+      machines: [],
+    },
+    isPending: false,
+    isError: false,
+  };
+
+  beforeEach(() => {
+    localStorage.removeItem('stardew.onboardingDone');
+    mocks.useMe.mockReturnValue(FRESH);
+  });
+
+  afterEach(() => localStorage.clear());
+
+  const renderFresh = () =>
+    renderWithRouter(
+      <NotificationsProvider>
+        <Page />
+      </NotificationsProvider>,
+    );
+
+  it('should show the onboarding when the player is fresh', async () => {
+    renderFresh();
+    expect(
+      await screen.findByRole('dialog', {
+        name: 'Em que dia você está no jogo?',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('should not show the onboarding when it was done before', async () => {
+    localStorage.setItem('stardew.onboardingDone', '1');
+    await renderHome();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('should not show the onboarding when the player has plantings', async () => {
+    mocks.useMe.mockReturnValue({
+      ...FRESH,
+      data: { ...FRESH.data, plantings: [BERRY_PLANTING] },
+    });
+    await renderHome();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('should open the planting drawer when the onboarding asks for a first planting', async () => {
+    mocks.useUpdateProfile.mockReturnValue({
+      mutate: (_profile: unknown, options: { onSuccess: () => void }) =>
+        options.onSuccess(),
+      isPending: false,
+    });
+    renderFresh();
+    const onboarding = await screen.findByRole('dialog');
+    await userEvent.click(
+      within(onboarding).getByRole('button', { name: 'Continuar' }),
+    );
+    await userEvent.click(
+      within(onboarding).getByRole('button', { name: 'Salvar e continuar' }),
+    );
+    await userEvent.click(
+      within(onboarding).getByRole('button', {
+        name: 'Adicionar primeiro plantio',
+      }),
+    );
+    expect(
+      await screen.findByRole('dialog', { name: /plantio/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('should not reopen the onboarding when it is finished before the profile reloads', async () => {
+    renderFresh();
+    const onboarding = await screen.findByRole('dialog');
+    // Storage blocked: only the page's own state keeps the onboarding closed.
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    await userEvent.click(
+      within(onboarding).getByRole('button', { name: 'Pular' }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // Any later render of the page (here, opening a drawer) keeps it closed.
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Adicionar máquina' }),
+    );
+    await screen.findByRole('dialog');
+    expect(
+      screen.queryByRole('dialog', { name: 'Em que dia você está no jogo?' }),
+    ).not.toBeInTheDocument();
+    vi.restoreAllMocks();
   });
 });
