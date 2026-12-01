@@ -488,6 +488,7 @@ resource "aws_cognito_user_pool_client" "web_client" {
 
 # Identity Pool
 resource "aws_cognito_identity_pool" "identity_pool" {
+  #checkov:skip=CKV_AWS_366:Guests are opt-in (allow_guests); the caller grants their role only GET on read-only routes
   identity_pool_name               = "IdentityPool-${random_id.unique_suffix.hex}"
   allow_unauthenticated_identities = var.allow_guests
 
