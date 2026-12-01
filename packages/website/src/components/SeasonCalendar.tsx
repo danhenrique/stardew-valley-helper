@@ -122,7 +122,10 @@ export const SeasonCalendar = ({ markers, today }: SeasonCalendarProps) => {
                               size="sm"
                             />
                           )}
-                          <span className="truncate">{marker.text}</span>
+                          {/* Phones show only the icon; the full text stays in `title` and for screen readers. */}
+                          <span className="max-sm:sr-only sm:truncate">
+                            {marker.text}
+                          </span>
                         </p>
                       </li>
                     ))}
