@@ -1,4 +1,5 @@
 import type { UserManagerSettings } from 'oidc-client-ts';
+import { takeReturnPath } from '../../lib/sessionMemory';
 
 export interface CognitoProps {
   region: string;
@@ -19,7 +20,7 @@ export interface CognitoProps {
 export const buildCognitoAuthConfig = (
   cognitoProps: CognitoProps,
   origin: string,
-): UserManagerSettings => {
+): UserManagerSettings & { onSigninCallback: () => void } => {
   const managedLogin = cognitoProps.domain
     ? `https://${cognitoProps.domain}`
     : undefined;
@@ -30,6 +31,9 @@ export const buildCognitoAuthConfig = (
     redirect_uri: origin,
     response_type: 'code',
     scope: 'email openid profile',
+    // Back from Cognito: drop ?code&state from the address and return to the page signed in from.
+    onSigninCallback: () =>
+      window.history.replaceState(null, '', takeReturnPath()),
     ...(managedLogin && {
       metadataSeed: {
         authorization_endpoint: `${managedLogin}/oauth2/authorize`,

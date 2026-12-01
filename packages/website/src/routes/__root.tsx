@@ -19,11 +19,14 @@ import {
   readSavedLocale,
 } from '../lib/locale';
 import { preloadMessages } from '../lib/messageCache';
+import { forgetSession } from '../lib/sessionMemory';
 import type { RouterProviderContext } from '../main';
 
 const RootLayout = () => {
   const { user, removeUser, signoutRedirect, clearStaleState } = useAuth();
   const signOut = () => {
+    // Signing out on purpose: this browser should not sign in again on its own.
+    forgetSession();
     removeUser();
     signoutRedirect({
       post_logout_redirect_uri: window.location.origin,

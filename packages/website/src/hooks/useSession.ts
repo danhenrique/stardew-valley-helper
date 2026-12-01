@@ -1,4 +1,5 @@
 import { useAuth } from 'react-oidc-context';
+import { saveReturnPath } from '../lib/sessionMemory';
 import { useRuntimeConfig } from './useRuntimeConfig';
 
 export type SessionStatus = 'signedIn' | 'guest' | 'loading';
@@ -20,5 +21,9 @@ export const useSession = (): {
       : auth.isLoading
         ? 'loading'
         : 'guest';
-  return { status, signIn: () => void auth.signinRedirect() };
+  const signIn = () => {
+    saveReturnPath(window.location.pathname + window.location.search);
+    void auth.signinRedirect();
+  };
+  return { status, signIn };
 };

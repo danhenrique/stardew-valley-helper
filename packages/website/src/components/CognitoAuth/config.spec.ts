@@ -41,3 +41,16 @@ describe('buildCognitoAuthConfig', () => {
     });
   });
 });
+
+describe('onSigninCallback', () => {
+  afterEach(() => sessionStorage.clear());
+
+  it('should drop the auth parameters and return to the saved page when the sign-in comes back', () => {
+    window.history.replaceState(null, '', '/?code=abc&state=xyz');
+    sessionStorage.setItem('stardew.returnTo', '/fish?id=tuna');
+    buildCognitoAuthConfig(cognitoProps, origin).onSigninCallback();
+    expect(window.location.pathname + window.location.search).toBe(
+      '/fish?id=tuna',
+    );
+  });
+});

@@ -59,9 +59,13 @@ describe('useSession', () => {
     vi.unstubAllEnvs();
   });
 
-  it('should sign in through the OIDC redirect when signIn is called', () => {
+  it('should sign in through the OIDC redirect and save the current page when signIn is called', () => {
+    window.history.replaceState(null, '', '/fish?id=tuna');
     const { result } = renderHook(() => useSession());
     result.current.signIn();
     expect(auth.value.signinRedirect).toHaveBeenCalledOnce();
+    expect(sessionStorage.getItem('stardew.returnTo')).toBe('/fish?id=tuna');
+    sessionStorage.clear();
+    window.history.replaceState(null, '', '/');
   });
 });
