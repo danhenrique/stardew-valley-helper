@@ -968,6 +968,7 @@
     "progressLabel": "Onboarding progress",
     "dayTitle": "Which day are you on in the game?",
     "dayText": "So the site shows what matters on your day: harvests, open shops, birthdays.",
+    "haveAccount": "Already have an account? <signIn>Sign in</signIn>",
     "rainToday": "Is it raining today?",
     "rainHint": "Shows the rain fish and the shops that close.",
     "progressTitle": "Your progress",

@@ -16,7 +16,10 @@ import {
   TEST_FESTIVAL,
 } from '../../components/testData';
 import type { PlantingOut } from '../../generated/stardew-valley-api/types.gen';
-import { setTestSession } from '../../hooks/testSession.spec-helpers';
+import {
+  setTestSession,
+  testSession,
+} from '../../hooks/testSession.spec-helpers';
 import { buildEvents } from '../../lib/events';
 import { buildReminders } from '../../lib/reminders';
 import { Route } from './index';
@@ -572,6 +575,28 @@ describe('Home route onboarding', () => {
         name: 'Em que dia você está no jogo?',
       }),
     ).toBeInTheDocument();
+  });
+
+  it('should let a guest sign in from the onboarding', async () => {
+    setTestSession('guest');
+    renderFresh();
+    const onboarding = await screen.findByRole('dialog', {
+      name: 'Em que dia você está no jogo?',
+    });
+    await userEvent.click(
+      within(onboarding).getByRole('button', { name: 'Entrar' }),
+    );
+    expect(testSession.signIn).toHaveBeenCalledOnce();
+  });
+
+  it('should not offer to sign in from the onboarding when signed in', async () => {
+    renderFresh();
+    const onboarding = await screen.findByRole('dialog', {
+      name: 'Em que dia você está no jogo?',
+    });
+    expect(
+      within(onboarding).queryByRole('button', { name: 'Entrar' }),
+    ).not.toBeInTheDocument();
   });
 
   it('should not show the onboarding when it was done before', async () => {

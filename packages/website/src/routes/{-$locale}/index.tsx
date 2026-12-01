@@ -41,9 +41,11 @@ import { isFreshPlayer, onboardingDone } from '../../lib/onboarding';
 const HomeOnboarding = ({
   me,
   onAddPlanting,
+  onSignIn,
 }: {
   me: MeOut;
   onAddPlanting?: () => void;
+  onSignIn?: () => void;
 }) => {
   const [open, setOpen] = useState(
     () => !onboardingDone() && isFreshPlayer(me),
@@ -55,6 +57,7 @@ const HomeOnboarding = ({
       profile={me.profile}
       onClose={() => setOpen(false)}
       onAddPlanting={onAddPlanting}
+      onSignIn={onSignIn}
     />
   );
 };
@@ -66,7 +69,8 @@ export const Route = createFileRoute('/{-$locale}/')({
 function TodayPage() {
   const t = useTranslations('today');
   // Guests get the whole day except their own plantings and machines (an account keeps those).
-  const guest = useSession().status === 'guest';
+  const session = useSession();
+  const guest = session.status === 'guest';
   const me = useMe();
   const plantables = usePlantables();
   const machines = useMachines();
@@ -192,6 +196,7 @@ function TodayPage() {
       <HomeOnboarding
         me={me.data}
         onAddPlanting={guest ? undefined : openDrawer}
+        onSignIn={guest ? session.signIn : undefined}
       />
       <PlantingDrawer
         open={drawerOpen}

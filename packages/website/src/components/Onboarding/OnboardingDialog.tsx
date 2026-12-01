@@ -93,12 +93,15 @@ export const OnboardingDialog = ({
   profile,
   onClose,
   onAddPlanting,
+  onSignIn,
 }: {
   open: boolean;
   profile: ProfileIn;
   onClose: () => void;
   /** Omitted when the player cannot add plantings (guests): the button is then hidden. */
   onAddPlanting?: () => void;
+  /** Set for guests: the first step offers to sign in to an existing account. */
+  onSignIn?: () => void;
 }) => {
   const t = useTranslations('onboarding');
   const tDay = useTranslations('nav.day');
@@ -176,6 +179,22 @@ export const OnboardingDialog = ({
                     <p className="text-sm text-gray-500 dark:text-gray-400">
                       {t('dayText')}
                     </p>
+                    {/* Not marked done: a fresh account still gets the onboarding once signed in. */}
+                    {onSignIn && (
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                        {t.rich('haveAccount', {
+                          signIn: (chunks) => (
+                            <button
+                              type="button"
+                              onClick={onSignIn}
+                              className="rounded-sm font-semibold text-green-700 hover:text-green-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:text-green-400 dark:hover:text-green-300"
+                            >
+                              {chunks}
+                            </button>
+                          ),
+                        })}
+                      </p>
+                    )}
                     <GameDateFields
                       legend={tDay('legend')}
                       value={currentDate}
