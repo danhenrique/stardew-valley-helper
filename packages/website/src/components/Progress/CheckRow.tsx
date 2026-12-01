@@ -83,8 +83,9 @@ export const CheckRow = ({
         <div className="min-w-0 flex-1 text-sm/6">
           <label
             htmlFor={id}
+            // The ::after covers the row, so tapping anywhere on it toggles the item (phones).
             className={clsx(
-              'font-medium select-none',
+              'font-medium select-none after:absolute after:inset-0',
               checked
                 ? 'text-gray-500 line-through decoration-gray-400 dark:text-gray-400'
                 : 'text-gray-900 dark:text-white',
@@ -97,7 +98,7 @@ export const CheckRow = ({
               {detail}
             </p>
           )}
-          {children}
+          {children && <div className="relative z-10">{children}</div>}
         </div>
       </div>
     </li>

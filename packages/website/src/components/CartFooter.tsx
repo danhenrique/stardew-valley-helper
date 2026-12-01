@@ -56,7 +56,7 @@ export const CartFooter = ({
         onClick={onClear}
         aria-label={t('clear')}
         title={t('clear')}
-        className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:hover:bg-white/10 dark:hover:text-gray-300"
+        className="rounded-md p-2.5 text-gray-400 hover:bg-gray-100 sm:p-1.5 hover:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:hover:bg-white/10 dark:hover:text-gray-300"
       >
         <TrashIcon aria-hidden="true" className="size-5" />
       </button>
