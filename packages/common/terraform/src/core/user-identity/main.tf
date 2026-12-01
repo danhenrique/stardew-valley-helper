@@ -39,6 +39,12 @@ variable "logout_urls" {
   default     = []
 }
 
+variable "allow_guests" {
+  description = "Whether the identity pool issues credentials to visitors who did not sign in"
+  type        = bool
+  default     = false
+}
+
 variable "managed_login_domain" {
   description = "Optional custom domain serving the managed login (e.g. auth.example.com), published to the runtime config so the website redirects there. The domain itself is created by the caller"
   type        = string
@@ -58,6 +64,7 @@ module "identity" {
   callback_urls           = var.callback_urls
   logout_urls             = var.logout_urls
   managed_login_domain    = var.managed_login_domain
+  allow_guests            = var.allow_guests
 }
 
 # Outputs
@@ -84,6 +91,11 @@ output "user_pool_client_id" {
 output "identity_pool_id" {
   description = "ID of the Cognito Identity Pool"
   value       = module.identity.identity_pool_id
+}
+
+output "unauthenticated_role_name" {
+  description = "Name of the IAM role assumed by visitors who did not sign in"
+  value       = module.identity.unauthenticated_role_name
 }
 
 output "authenticated_role_name" {

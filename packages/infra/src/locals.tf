@@ -22,4 +22,20 @@ locals {
     # Lambda logs are only used for debugging; keep a month instead of forever
     lambda_log_retention_days = 30
   }
+
+  # A ceiling for the whole stage now that guests can call it: far above one player's use, low
+  # enough that abuse hits the limit instead of the bill.
+  api_throttling = { rate = 20, burst = 40 }
+
+  # Read-only game data routes a guest may call (GET only); every /me route needs a signed-in user.
+  guest_api_paths = [
+    "game/*",
+    "bundles",
+    "fish",
+    "machines",
+    "plantables",
+    "plantables/*",
+    "recipes",
+    "gifts/*",
+  ]
 }

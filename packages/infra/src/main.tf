@@ -71,6 +71,9 @@ module "table" {
 module "user_identity" {
   source = "../../common/terraform/src/core/user-identity"
 
+  # Visitors read the guide without an account (read-only routes, see guest_api_invoke)
+  allow_guests = true
+
   enable_waf            = local.cost_settings.waf
   mfa                   = "OPTIONAL"
   mfa_second_factor_sms = false
@@ -85,6 +88,8 @@ module "api" {
   source = "../../common/terraform/src/app/apis/stardew-valley-api"
 
   asset_bucket_name            = module.asset_bucket.bucket_name
+  throttling_rate_limit        = local.api_throttling.rate
+  throttling_burst_limit       = local.api_throttling.burst
   appconfig_application_id     = module.runtime_config_appconfig.application_id
   appconfig_application_arn    = module.runtime_config_appconfig.application_arn
   enable_waf                   = local.cost_settings.waf
@@ -121,6 +126,24 @@ module "api" {
       },
     ],
   )
+}
+
+# Visitors who did not sign in may only read the game data: GET on these routes, nothing under /me.
+# The API also rejects /me calls without a Cognito user (identity.py), so this is the outer guard.
+resource "aws_iam_role_policy" "guest_api_invoke" {
+  name = "stardew-valley-guest-api-invoke"
+  role = module.user_identity.unauthenticated_role_name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["execute-api:Invoke"]
+        Resource = [for path in local.guest_api_paths : "${module.api.api_execution_arn}/*/GET/${path}"]
+      },
+    ]
+  })
 }
 
 # Signed-in players may invoke the API with their Identity Pool credentials
