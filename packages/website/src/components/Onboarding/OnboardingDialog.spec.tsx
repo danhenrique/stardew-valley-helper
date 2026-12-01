@@ -199,6 +199,67 @@ describe('OnboardingDialog', () => {
     expect(localStorage.getItem('stardew.onboardingDone')).toBe('1');
   });
 
+  it('should not offer to sign in when onSignIn is not given', async () => {
+    renderDialog();
+    await screen.findByRole('dialog');
+    expect(screen.queryByText(/Já tem uma conta\?/)).not.toBeInTheDocument();
+    expect(
+      within(dialog()).queryByRole('button', { name: 'Entrar' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should sign in without marking done when Entrar is clicked', async () => {
+    const onClose = vi.fn();
+    const onSignIn = vi.fn();
+    renderWithIntl(
+      <OnboardingDialog
+        open
+        profile={PROFILE}
+        onClose={onClose}
+        onSignIn={onSignIn}
+      />,
+    );
+    await screen.findByRole('dialog');
+    expect(screen.getByText(/Já tem uma conta\?/)).toBeInTheDocument();
+    await click('Entrar');
+    expect(onSignIn).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(localStorage.getItem('stardew.onboardingDone')).toBeNull();
+  });
+
+  it('should offer to sign in only on the first step', async () => {
+    renderWithIntl(
+      <OnboardingDialog
+        open
+        profile={PROFILE}
+        onClose={vi.fn()}
+        onSignIn={vi.fn()}
+      />,
+    );
+    await screen.findByRole('dialog');
+    await click('Continuar');
+    expect(
+      within(dialog()).queryByRole('button', { name: 'Entrar' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should offer to sign in in English when the locale is en', async () => {
+    renderWithIntl(
+      <OnboardingDialog
+        open
+        profile={PROFILE}
+        onClose={vi.fn()}
+        onSignIn={vi.fn()}
+      />,
+      { locale: 'en' },
+    );
+    await screen.findByRole('dialog');
+    expect(screen.getByText(/Already have an account\?/)).toBeInTheDocument();
+    expect(
+      within(dialog()).getByRole('button', { name: 'Sign in' }),
+    ).toBeInTheDocument();
+  });
+
   it('should show the English texts when the locale is en', async () => {
     renderDialog('en');
     expect(
