@@ -148,7 +148,22 @@
     "rainFish": "Rain fish",
     "allFish": "See all fish",
     "fishLoading": "Loading fish...",
-    "fishError": "Could not load the fish."
+    "fishError": "Could not load the fish.",
+    "lovedGifts": "Loved gifts",
+    "moreGifts": "+{count} more",
+    "allGifts": "See all gifts",
+    "villagerPage": "Villager page",
+    "noLovedGifts": "No loved gifts in the data.",
+    "alerts": {
+      "label": "Today's alerts",
+      "festival": "{festival} is today.",
+      "festivalShopsClosed": "{festival} is today, and the shops close.",
+      "seeEvent": "See event",
+      "seasonEndIn": "{days, plural, one {# day} other {# days}} left in {season, select, spring {Spring} summer {Summer} fall {Fall} other {Winter}}.",
+      "seasonLastDay": "Last day of {season, select, spring {Spring} summer {Summer} fall {Fall} other {Winter}}.",
+      "plantingsLost": "{count, plural, one {# planting dies} other {# plantings die}} before its harvest.",
+      "seePlantings": "See plantings"
+    }
   },
   "farming": {
     "title": "Farming",

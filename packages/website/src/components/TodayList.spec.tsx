@@ -638,7 +638,7 @@ describe('TodayList', () => {
     ).toBeInTheDocument();
   });
 
-  it('should list the events of today first, as festival, foraging, birthday', async () => {
+  it('should list festivals and foraging without birthdays when today has events', async () => {
     renderWithEvents(TODAY_EVENTS, { plantings: [FLOWER_READY] });
     const group = await screen.findByRole('list', { name: 'Eventos' });
     const headings = screen
@@ -652,8 +652,8 @@ describe('TodayList', () => {
     ).toEqual([
       expect.stringContaining('Festival Teste'),
       expect.stringContaining('Coleta Teste'),
-      expect.stringContaining('Aldeão Teste'),
     ]);
+    expect(within(group).queryByText(/Aldeão Teste/)).not.toBeInTheDocument();
     expect(
       within(group).queryByText(/Festival Tardio/),
     ).not.toBeInTheDocument();
@@ -663,12 +663,10 @@ describe('TodayList', () => {
   it('should show each event with its kind and until when a multi-day event lasts', async () => {
     renderWithEvents(TODAY_EVENTS);
     const group = await screen.findByRole('list', { name: 'Eventos' });
-    const [festival, foraging, birthday] =
-      within(group).getAllByRole('listitem');
+    const [festival, foraging] = within(group).getAllByRole('listitem');
     expect(within(festival).getByText('Festival')).toBeInTheDocument();
     expect(foraging).toHaveTextContent('Até o dia 4');
     expect(within(foraging).getByText('Coleta')).toBeInTheDocument();
-    expect(within(birthday).getByText('Aniversário')).toBeInTheDocument();
     expect(festival).not.toHaveTextContent('até o dia');
   });
 
@@ -811,29 +809,18 @@ describe('TodayList heading actions and birthdays', () => {
     expect(screen.queryByText(/Fechadas hoje/)).not.toBeInTheDocument();
   });
 
-  it('should open the gifts modal when a birthday of today is clicked', async () => {
+  it('should hide the Eventos group when only birthdays happen today', async () => {
     renderToday({
       events: [event('birthday', 'test-villager', 'Aldeão Teste', { day: 5 })],
     });
-    await userEvent.click(
-      await screen.findByRole('button', { name: /Aldeão Teste/ }),
-    );
+    await screen.findByRole('heading', { level: 2, name: 'Hoje' });
     expect(
-      await screen.findByRole('dialog', {
-        name: 'Aniversário de Aldeão Teste',
-      }),
-    ).toBeInTheDocument();
+      screen.queryByRole('heading', { name: 'Eventos' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Aldeão Teste')).not.toBeInTheDocument();
   });
 
   describe('game icons', () => {
-    it('should show the villager portrait when today has a birthday', async () => {
-      renderToday({
-        events: [event('birthday', 'abigail', 'Abigail', { day: 5 })],
-      });
-      const row = await screen.findByRole('button', { name: /Abigail/ });
-      expect(srcOf(row)).toBe(iconUrl('abigail'));
-    });
-
     it('should show the seed sprite when a ready planting has one', async () => {
       renderList([{ ...FLOWER_READY, seedId: 'parsnip-seeds' } as PlantingOut]);
       const group = screen.getByRole('list', { name: 'Plantios' });

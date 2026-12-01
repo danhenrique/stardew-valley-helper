@@ -42,6 +42,9 @@ const mocks = vi.hoisted(() => ({
   useFish: vi.fn(),
 }));
 vi.mock('../../hooks/useGameData', () => mocks);
+vi.mock('../../hooks/useGameNames', () => ({
+  useGameNames: () => ({ nameOf: (id: string) => id }),
+}));
 
 const Page = Route.options.component as () => React.ReactElement;
 
@@ -190,7 +193,14 @@ describe('Home route', () => {
       screen
         .getAllByRole('heading', { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(['Hoje', 'Lembretes', 'Próximos dias', 'Lojas abertas hoje']);
+    ).toEqual(['Hoje', 'Lembretes', 'Lojas abertas hoje', 'Próximos dias']);
+  });
+
+  it('should render Próximos dias once when the page loads', async () => {
+    await renderHome();
+    expect(
+      screen.getAllByRole('heading', { level: 2, name: 'Próximos dias' }),
+    ).toHaveLength(1);
   });
 
   it('should show the add buttons only in the Hoje card', async () => {
@@ -386,18 +396,21 @@ describe('Home route', () => {
     expect(screen.queryByText('Festival Teste')).not.toBeInTheDocument();
   });
 
-  it('should show the events loading notice in the Hoje card', async () => {
+  it('should show the home skeleton when the events are still loading', async () => {
     mocks.useFixedEvents.mockReturnValue({
       data: undefined,
       isPending: true,
       isError: false,
     });
-    await renderHome();
+    renderWithRouter(
+      <NotificationsProvider>
+        <Page />
+      </NotificationsProvider>,
+    );
+    expectLoading(await screen.findByText('Carregando o dia...'));
     expect(
-      screen.getByRole('heading', { name: 'Eventos' }),
-    ).toBeInTheDocument();
-    for (const label of screen.getAllByText('Carregando eventos...'))
-      expectLoading(label);
+      screen.queryByRole('heading', { level: 2, name: 'Hoje' }),
+    ).not.toBeInTheDocument();
   });
 
   it('should show the home skeleton while the player data loads', async () => {
@@ -452,6 +465,66 @@ describe('Home route in English', () => {
     renderWithRouter(<Page />, { locale: 'en' });
     expect(
       await screen.findByText('Could not load your data. Reload the page.'),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('Home route dashboard', () => {
+  const BIRTHDAY_TODAY = {
+    type: 'villagers',
+    id: 'test-today-villager',
+    name: { en: 'Today Villager', ptBr: 'Aldeã de Hoje' },
+    attributes: { birthday: { season: 'spring', day: 1 } },
+  };
+
+  beforeEach(() => {
+    mocks.useFixedEvents.mockReturnValue({
+      data: buildEvents({
+        festivals: [],
+        villagers: [BIRTHDAY_TODAY],
+        foraging: [],
+        plantables: [],
+      }),
+      isPending: false,
+      isError: false,
+    });
+  });
+
+  it('should show the alerts above the birthday card and the Hoje card when there is rain and a birthday', async () => {
+    raining(true);
+    mocks.useVillagerGifts.mockReturnValue({
+      status: 'success',
+      tastes: {
+        loves: [{ kind: 'item', id: 'amethyst', except: [] }],
+        likes: [],
+        neutral: [],
+        dislikesOrHates: [],
+      },
+    });
+    await renderHome();
+    const alerts = screen.getByRole('region', { name: 'Alertas do dia' });
+    const birthday = screen.getByRole('heading', {
+      level: 2,
+      name: 'Aniversário de Aldeã de Hoje',
+    });
+    const today = screen.getByRole('heading', { level: 2, name: 'Hoje' });
+    const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(alerts.compareDocumentPosition(birthday) & follows).toBeTruthy();
+    expect(birthday.compareDocumentPosition(today) & follows).toBeTruthy();
+  });
+
+  it('should keep the Hoje card when the gifts fail to load', async () => {
+    raining(false);
+    mocks.useVillagerGifts.mockReturnValue({
+      status: 'error',
+      tastes: { loves: [], likes: [], neutral: [], dislikesOrHates: [] },
+    });
+    await renderHome();
+    expect(
+      screen.getByText('Não foi possível carregar os presentes.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Hoje' }),
     ).toBeInTheDocument();
   });
 });

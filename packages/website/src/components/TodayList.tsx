@@ -21,7 +21,6 @@ import {
   recollectBody,
 } from '../lib/machines';
 import { canReplant, isActionable } from '../lib/plantings';
-import { BirthdayGiftsModal } from './BirthdayGiftsModal';
 import { KIND_ICONS } from './EventCalendar';
 import { GameIcon } from './GameIcon';
 import { LocaleLink } from './LocaleLink';
@@ -238,7 +237,6 @@ export const TodayList = ({
   const labels = useLabels();
   const locale = useLocale();
   const t = useTranslations('today');
-  const [birthday, setBirthday] = useState<FixedEvent | null>(null);
   const { replant, remove, removing, replanting } = usePlantingActions(today);
   const machineActions = useMachineActions(today);
   const [editingBatch, setEditingBatch] = useState<MachineBatchOut | null>(
@@ -294,7 +292,10 @@ export const TodayList = ({
   });
   const hasMachineRows =
     machineEntries.length > 0 || milestoneBatches.length > 0;
-  const todayEvents = eventsToday(events, today);
+  // Birthdays have their own card on the home (BirthdayToday), with the loved gifts.
+  const todayEvents = eventsToday(events, today).filter(
+    (event) => event.kind !== 'birthday',
+  );
   const showEvents = eventsStatus !== 'success' || todayEvents.length > 0;
   const next = nextUp(plantings, names, machines, machineCatalog, locale);
   const changeProduct = (batch: MachineBatchOut) => {
@@ -380,23 +381,13 @@ export const TodayList = ({
               );
               return (
                 <li key={event.id}>
-                  {event.kind === 'birthday' ? (
-                    <button
-                      type="button"
-                      onClick={() => setBirthday(event)}
-                      className={`${EVENT_ROW} w-full text-left`}
-                    >
-                      {row}
-                    </button>
-                  ) : (
-                    <LocaleLink
-                      to="/{-$locale}/events/$id"
-                      params={{ id: event.id }}
-                      className={EVENT_ROW}
-                    >
-                      {row}
-                    </LocaleLink>
-                  )}
+                  <LocaleLink
+                    to="/{-$locale}/events/$id"
+                    params={{ id: event.id }}
+                    className={EVENT_ROW}
+                  >
+                    {row}
+                  </LocaleLink>
                 </li>
               );
             })}
@@ -599,11 +590,6 @@ export const TodayList = ({
           </>
         )}
       </div>
-      <BirthdayGiftsModal
-        event={birthday}
-        open={birthday !== null}
-        onClose={() => setBirthday(null)}
-      />
       <MachineDrawer
         open={drawerOpen}
         editing={editingBatch}
