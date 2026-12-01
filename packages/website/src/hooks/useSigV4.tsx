@@ -61,8 +61,19 @@ export const useSigV4 = (): SigV4Client => {
     if (!cognitoProps) {
       throw new Error('cognitoProps is undefined!');
     }
+    // Guests (nobody signed in) get the identity pool's guest credentials, which may only read
+    // the game data; signed-in players get theirs from the user's id token.
     if (!user?.id_token) {
-      throw new Error('user.id_token is undefined!');
+      const guestCredentials = fromCognitoIdentityPool({
+        clientConfig: { region: cognitoProps.region },
+        identityPoolId: cognitoProps.identityPoolId,
+      });
+      const credential = await withCachedCredentials(
+        guestCredentials,
+        cognitoProps.identityPoolId,
+        'guest',
+      );
+      return new AwsClient(credential);
     }
 
     const credentialsFromCognitoIdentityPool = fromCognitoIdentityPool({
