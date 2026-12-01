@@ -962,5 +962,27 @@
       "addMachine": "Adicionar máquina"
     },
     "buttonHint": "Buscar…"
+  },
+  "onboarding": {
+    "step": "Passo {current} de {total}",
+    "progressLabel": "Progresso do onboarding",
+    "dayTitle": "Em que dia você está no jogo?",
+    "dayText": "Assim o site mostra o que vale para o seu dia: colheitas, lojas abertas, aniversários.",
+    "rainToday": "Está chovendo hoje?",
+    "rainHint": "Mostra os peixes de chuva e as lojas que fecham.",
+    "progressTitle": "Seu progresso",
+    "progressText": "Isso muda horários de lojas e o valor das sementes. Dá para mudar depois na faixa do dia.",
+    "doneTitle": "Tudo pronto!",
+    "tipDay": "A cada manhã no jogo, avance o dia pela faixa abaixo do menu.",
+    "tipSearch": "Busque qualquer morador, peixe ou loja com {key} K ou pela lupa.",
+    "tipHome": "O Hoje avisa o que colher, aniversários, chuva e o fim da estação.",
+    "skip": "Pular",
+    "continue": "Continuar",
+    "back": "Voltar",
+    "saveAndContinue": "Salvar e continuar",
+    "saving": "Salvando...",
+    "saveError": "Não foi possível salvar. Tente de novo.",
+    "addPlanting": "Adicionar primeiro plantio",
+    "goToday": "Ir para o Hoje"
   }
 }

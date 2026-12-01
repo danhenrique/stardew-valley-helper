@@ -962,5 +962,27 @@
       "addMachine": "Add machine"
     },
     "buttonHint": "Search…"
+  },
+  "onboarding": {
+    "step": "Step {current} of {total}",
+    "progressLabel": "Onboarding progress",
+    "dayTitle": "Which day are you on in the game?",
+    "dayText": "So the site shows what matters on your day: harvests, open shops, birthdays.",
+    "rainToday": "Is it raining today?",
+    "rainHint": "Shows the rain fish and the shops that close.",
+    "progressTitle": "Your progress",
+    "progressText": "This changes shop hours and seed values. You can change it later in the day strip.",
+    "doneTitle": "All set!",
+    "tipDay": "Each morning in the game, advance the day in the strip under the menu.",
+    "tipSearch": "Search any villager, fish or shop with {key} K or the magnifier.",
+    "tipHome": "Today tells you what to harvest, birthdays, rain and the end of the season.",
+    "skip": "Skip",
+    "continue": "Continue",
+    "back": "Back",
+    "saveAndContinue": "Save and continue",
+    "saving": "Saving...",
+    "saveError": "Could not save. Please try again.",
+    "addPlanting": "Add first planting",
+    "goToday": "Go to Today"
   }
 }

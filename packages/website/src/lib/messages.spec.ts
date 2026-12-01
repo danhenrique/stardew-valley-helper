@@ -156,6 +156,7 @@ describe('message files', () => {
         'villagers',
         'progress',
         'search',
+        'onboarding',
         'labels',
         'errors',
         'notFound',
