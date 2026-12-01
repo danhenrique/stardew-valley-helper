@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { expectLoading } from '../../components/expectLoading';
 import { renderWithRouter } from '../../components/renderWithRouter';
 import type { BundleOut } from '../../generated/stardew-valley-api/types.gen';
+import { setTestSession } from '../../hooks/testSession.spec-helpers';
 import { progressSets } from '../../lib/progress';
 import { parseProgressSearch, Route } from './progress';
 
@@ -263,3 +264,17 @@ describe('Progresso route', () => {
 
 const loadMode = () =>
   JSON.parse(localStorage.getItem('stardew.progressPrefs') ?? '{}').bundleMode;
+
+describe('Progresso route for guests', () => {
+  it('should invite guests to sign in without loading progress when nobody signed in', async () => {
+    setTestSession('guest');
+    renderWithRouter(null, {
+      initialPath: '/progress',
+      pages: [{ path: '/{-$locale}/progress', component: Page }],
+    });
+    expect(
+      await screen.findByRole('button', { name: 'Entrar' }),
+    ).toBeInTheDocument();
+    expect(mocks.useProgress).not.toHaveBeenCalled();
+  });
+});

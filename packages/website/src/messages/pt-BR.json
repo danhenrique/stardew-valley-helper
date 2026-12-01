@@ -984,5 +984,10 @@
     "saveError": "Não foi possível salvar. Tente de novo.",
     "addPlanting": "Adicionar primeiro plantio",
     "goToday": "Ir para o Hoje"
+  },
+  "auth": {
+    "signIn": "Entrar",
+    "promptTitle": "Entre para salvar seus plantios e progresso",
+    "promptText": "O guia funciona sem conta. Com uma conta você acompanha plantios, máquinas, o planejador da fazenda e o progresso."
   }
 }

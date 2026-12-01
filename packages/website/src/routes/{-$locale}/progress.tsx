@@ -11,6 +11,7 @@ import {
   RecipesPanel,
   type TabProps,
 } from '../../components/Progress/TrackerTabs';
+import { RequireSignIn } from '../../components/SignInPrompt';
 import { SkeletonList } from '../../components/Skeleton';
 import {
   type UnderlineTab,
@@ -34,8 +35,17 @@ export const parseProgressSearch = (
 
 export const Route = createFileRoute('/{-$locale}/progress')({
   validateSearch: parseProgressSearch,
-  component: ProgressPage,
+  component: ProgressRoute,
 });
+
+function ProgressRoute() {
+  const t = useTranslations('progress');
+  return (
+    <RequireSignIn title={t('title')}>
+      <ProgressPage />
+    </RequireSignIn>
+  );
+}
 
 function ProgressPage() {
   const { tab } = parseProgressSearch(useSearch({ strict: false }));

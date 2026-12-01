@@ -163,3 +163,35 @@ run "should_tag_every_resource_with_managed_by_and_repository_when_planning_prod
     error_message = "default tags must be ManagedBy=terraform and Repository=danhenrique/stardew-valley-helper"
   }
 }
+
+run "should_limit_guests_to_read_only_routes_when_planning_prod" {
+  command = plan
+
+  assert {
+    condition     = length(local.guest_api_paths) == 8
+    error_message = "guests get exactly the eight read-only route patterns"
+  }
+  assert {
+    condition     = alltrue([for path in local.guest_api_paths : !startswith(path, "me")])
+    error_message = "guests must never reach /me routes"
+  }
+  assert {
+    condition     = alltrue([for path in local.guest_api_paths : !strcontains(path, "/me")])
+    error_message = "guests must never reach /me routes"
+  }
+  # IAM's * spans "/": a leading wildcard before /GET/ would also match PUT /me/.../GET/fish.
+  # Each grant is the stage ARN followed by exactly GET/<path>.
+  assert {
+    condition     = alltrue([for route in local.guest_api_routes : startswith(route, "/GET/") && !strcontains(trimprefix(route, "/GET/"), "GET")])
+    error_message = "guest grants must be anchored as <stage ARN>/GET/<path>"
+  }
+}
+
+run "should_cap_api_requests_when_planning_prod" {
+  command = plan
+
+  assert {
+    condition     = local.api_throttling.rate == 20 && local.api_throttling.burst == 40
+    error_message = "the API is capped at 20 requests per second with bursts of 40"
+  }
+}

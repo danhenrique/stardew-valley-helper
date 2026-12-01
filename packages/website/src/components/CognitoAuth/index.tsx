@@ -1,6 +1,11 @@
 import React, { PropsWithChildren, useEffect } from 'react';
 import { AuthProvider, useAuth } from 'react-oidc-context';
 import { useRuntimeConfig } from '../../hooks/useRuntimeConfig';
+import {
+  forgetSession,
+  hadSession,
+  rememberSession,
+} from '../../lib/sessionMemory';
 import { Alert } from '../alert';
 import { Spinner } from '../spinner';
 import { buildCognitoAuthConfig } from './config';
@@ -40,31 +45,30 @@ const CognitoAuth: React.FC<PropsWithChildren> = ({ children }) => {
   );
 };
 
+/**
+ * Waits for the session, then renders the site whether or not someone signed in: guests use the
+ * guide, and the pages that need an account invite them to sign in (`useSession`). A browser that
+ * was signed in before tries once to sign in again (Cognito's cookie makes it instant), since the
+ * OIDC user does not survive a new tab. Auth errors never hide the site: a signed-in player keeps
+ * it after a failed renew, and a guest keeps it after a stale sign-in callback.
+ */
 const CognitoAuthInternal: React.FC<PropsWithChildren> = ({ children }) => {
   const auth = useAuth();
+  const { isAuthenticated, isLoading, error, signinRedirect } = auth;
 
   useEffect(() => {
-    if (!auth.isAuthenticated && !auth.isLoading) {
-      auth.signinRedirect();
+    if (isAuthenticated) {
+      rememberSession();
+    } else if (!isLoading && !error && hadSession()) {
+      // One try: a player who leaves the login page comes back as a guest.
+      forgetSession();
+      void signinRedirect();
     }
-  }, [auth]);
+  }, [isAuthenticated, isLoading, error, signinRedirect]);
 
-  if (auth.isAuthenticated) {
-    return children;
-  }
+  if (isLoading) return <Spinner />;
 
-  if (auth.error) {
-    return (
-      <Alert type="error" header="Configuration error">
-        <p>
-          Error contacting Cognito. Please check your runtime-config.json is
-          configured with the correct endpoints.
-        </p>
-      </Alert>
-    );
-  }
-
-  return <Spinner />;
+  return children;
 };
 
 export default CognitoAuth;

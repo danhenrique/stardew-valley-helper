@@ -5,15 +5,25 @@ import type {
   GameEntityOut,
   Location,
   MeOut,
+  ProfileIn,
+  ProfileOut,
   Season,
 } from '../generated/stardew-valley-api/types.gen';
 import { buildEvents } from '../lib/events';
 import { giftTastes } from '../lib/gifts';
+import {
+  GUEST_ME_KEY,
+  guestMe,
+  guestSave,
+  loadGuestProfile,
+  saveGuestProfile,
+} from '../lib/guestProfile';
 import { buildReminders } from '../lib/reminders';
 import type { ValueFertilizer, ValueMode } from '../lib/seedValues';
 import { buildOffers } from '../lib/shopCatalog';
 import { buildShops } from '../lib/shops';
 import { buildVillagers, movieTastes } from '../lib/villagers';
+import { useSession } from './useSession';
 import { useStardewValleyApi } from './useStardewValleyApi';
 
 export const SPEED_FERTILIZER_IDS = [
@@ -22,9 +32,24 @@ export const SPEED_FERTILIZER_IDS = [
   'hyper-speed-gro',
 ] as const;
 
+/**
+ * The player's profile, plantings and machines. A guest gets a local profile and nothing tracked,
+ * without calling `/me`; while the session loads, neither runs (pending).
+ */
 export const useMe = () => {
   const api = useStardewValleyApi();
-  return useQuery(api.getMe.queryOptions());
+  const { status } = useSession();
+  const remote = useQuery({
+    ...api.getMe.queryOptions(),
+    enabled: status === 'signedIn',
+  });
+  const guest = useQuery({
+    queryKey: GUEST_ME_KEY,
+    queryFn: () => guestMe(),
+    staleTime: Infinity,
+    enabled: status === 'guest',
+  });
+  return status === 'guest' ? guest : remote;
 };
 
 /** Every seed and sapling (greenhouse lists all); season/location filtering happens client-side. */
@@ -156,9 +181,23 @@ export const useDeleteMachineBatch = () => {
 export const useUpdateProfile = () => {
   const api = useStardewValleyApi();
   const queryClient = useQueryClient();
+  const { status } = useSession();
+  // A guest's day lives in this browser: same contract, saved locally.
+  const guest = useMutation({
+    scope: { id: 'updateProfile' },
+    mutationFn: async (profile: ProfileIn): Promise<ProfileOut> => {
+      const current =
+        queryClient.getQueryData<MeOut>(GUEST_ME_KEY)?.profile ??
+        loadGuestProfile();
+      const saved = guestSave(current, profile);
+      saveGuestProfile(saved);
+      queryClient.setQueryData<MeOut>(GUEST_ME_KEY, guestMe(saved));
+      return saved;
+    },
+  });
   const queryKey = api.getMe.queryKey();
   const options = api.updateProfile.mutationOptions();
-  return useMutation({
+  const remote = useMutation({
     ...options,
     scope: { id: 'updateProfile' },
     onMutate: async (profile) => {
@@ -186,6 +225,7 @@ export const useUpdateProfile = () => {
         ? queryClient.invalidateQueries({ queryKey })
         : undefined,
   });
+  return status === 'guest' ? guest : remote;
 };
 
 export const useSchedulePreview = () => {

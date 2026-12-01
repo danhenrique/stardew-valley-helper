@@ -10,6 +10,7 @@ import { GlobalSearch } from '../components/GlobalSearch';
 import { NotFoundPage } from '../components/NotFoundPage';
 import { NotificationsProvider } from '../components/Notifications';
 import { RouteIntlProvider } from '../components/RouteIntlProvider';
+import { useSession } from '../hooks/useSession';
 import { legacyRedirect } from '../lib/legacyRoutes';
 import {
   detectLocale,
@@ -18,11 +19,14 @@ import {
   readSavedLocale,
 } from '../lib/locale';
 import { preloadMessages } from '../lib/messageCache';
+import { forgetSession } from '../lib/sessionMemory';
 import type { RouterProviderContext } from '../main';
 
 const RootLayout = () => {
   const { user, removeUser, signoutRedirect, clearStaleState } = useAuth();
   const signOut = () => {
+    // Signing out on purpose: this browser should not sign in again on its own.
+    forgetSession();
     removeUser();
     signoutRedirect({
       post_logout_redirect_uri: window.location.origin,
@@ -34,6 +38,7 @@ const RootLayout = () => {
     clearStaleState();
   };
   const userName = user?.profile?.['cognito:username'];
+  const session = useSession();
 
   return (
     <RouteIntlProvider>
@@ -41,6 +46,7 @@ const RootLayout = () => {
         <AppShell
           userName={typeof userName === 'string' ? userName : undefined}
           onSignOut={signOut}
+          onSignIn={session.status === 'guest' ? session.signIn : undefined}
           dayNav={<GameDayNavContainer />}
           search={<GlobalSearch />}
         >

@@ -984,5 +984,10 @@
     "saveError": "Could not save. Please try again.",
     "addPlanting": "Add first planting",
     "goToday": "Go to Today"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "promptTitle": "Sign in to save your plantings and progress",
+    "promptText": "The guide works without an account. With one you track plantings, machines, the farm planner and your progress."
   }
 }

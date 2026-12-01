@@ -157,6 +157,7 @@ describe('message files', () => {
         'progress',
         'search',
         'onboarding',
+        'auth',
         'labels',
         'errors',
         'notFound',

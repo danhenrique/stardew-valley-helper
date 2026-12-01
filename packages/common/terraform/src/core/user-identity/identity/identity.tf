@@ -23,6 +23,12 @@ variable "managed_login_domain" {
   default     = null
 }
 
+variable "allow_guests" {
+  description = "Whether the identity pool issues credentials to visitors who did not sign in (its unauthenticated role)"
+  type        = bool
+  default     = false
+}
+
 variable "allow_signup" {
   description = "Set to true to allow users to sign themselves up"
   type        = bool
@@ -482,8 +488,9 @@ resource "aws_cognito_user_pool_client" "web_client" {
 
 # Identity Pool
 resource "aws_cognito_identity_pool" "identity_pool" {
+  #checkov:skip=CKV_AWS_366:Guests are opt-in (allow_guests); the caller grants their role only GET on read-only routes
   identity_pool_name               = "IdentityPool-${random_id.unique_suffix.hex}"
-  allow_unauthenticated_identities = false
+  allow_unauthenticated_identities = var.allow_guests
 
   cognito_identity_providers {
     client_id               = aws_cognito_user_pool_client.web_client.id
@@ -613,6 +620,11 @@ output "user_pool_client_id" {
 output "identity_pool_id" {
   description = "ID of the Cognito Identity Pool"
   value       = aws_cognito_identity_pool.identity_pool.id
+}
+
+output "unauthenticated_role_name" {
+  description = "Name of the IAM role assumed by visitors who did not sign in"
+  value       = aws_iam_role.unauthenticated_role.name
 }
 
 output "authenticated_role_name" {

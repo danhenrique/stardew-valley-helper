@@ -96,6 +96,18 @@ variable "cors_allow_origins" {
 }
 
 # WAF Configuration
+variable "throttling_rate_limit" {
+  description = "Steady-state requests per second allowed on every route of the stage"
+  type        = number
+  default     = 10000
+}
+
+variable "throttling_burst_limit" {
+  description = "Burst of requests allowed on every route of the stage"
+  type        = number
+  default     = 5000
+}
+
 variable "enable_waf" {
   description = "Whether to enable AWS WAFv2 with the default managed ruleset on the API stage"
   type        = bool
@@ -838,8 +850,8 @@ resource "aws_api_gateway_method_settings" "throttling" {
   method_path = "*/*"
 
   settings {
-    throttling_rate_limit  = 10000
-    throttling_burst_limit = 5000
+    throttling_rate_limit  = var.throttling_rate_limit
+    throttling_burst_limit = var.throttling_burst_limit
   }
 }
 
