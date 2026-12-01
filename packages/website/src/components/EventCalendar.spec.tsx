@@ -68,6 +68,11 @@ const renderCalendar = async (
 };
 
 describe('EventCalendar', () => {
+  beforeEach(() => {
+    // jsdom has no scrollIntoView; the day panel scrolls into view when a day is chosen.
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
   it('should cover the whole cell with the day button when the calendar renders', async () => {
     await renderCalendar();
     const day = screen.getByRole('button', { name: 'Dia 13' });
@@ -75,6 +80,24 @@ describe('EventCalendar', () => {
     // Positioned against the cell, not the button, so the cover fills the cell.
     expect(day).not.toHaveClass('relative');
     expect(dayCell(13)).toHaveClass('relative');
+  });
+
+  it('should highlight the selected day when it is tapped', async () => {
+    await renderCalendar();
+    expect(dayCell(13)).not.toHaveClass('bg-green-50');
+    await userEvent.click(screen.getByRole('button', { name: 'Dia 13' }));
+    expect(dayCell(13)).toHaveClass('bg-green-50');
+    expect(dayCell(13)).not.toHaveClass('bg-white');
+  });
+
+  it('should bring the day panel into view when a day is selected', async () => {
+    const scroll = vi.mocked(Element.prototype.scrollIntoView);
+    await renderCalendar();
+    await userEvent.click(screen.getByRole('button', { name: 'Dia 13' }));
+    expect(scroll).toHaveBeenCalledWith({
+      block: 'nearest',
+      behavior: 'smooth',
+    });
   });
 
   it('should select the day when the cell is clicked', async () => {

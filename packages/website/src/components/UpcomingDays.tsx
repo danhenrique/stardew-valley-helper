@@ -142,9 +142,12 @@ export const UpcomingDays = ({
             header={<DayHeader date={date} />}
             markers={markers}
             renderMarker={renderMarker}
-            // Phones list the days in one column: empty future days only take room there.
+            // Phones list the days in one column: empty future days only take room there. Day 1
+            // stays, since it names the new season for the days after it.
             className={
-              index > 0 && markers.length === 0 ? 'max-sm:hidden' : undefined
+              index > 0 && date.day !== 1 && markers.length === 0
+                ? 'max-sm:hidden'
+                : undefined
             }
           />
         ))}

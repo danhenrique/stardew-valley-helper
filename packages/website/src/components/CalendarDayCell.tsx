@@ -53,6 +53,7 @@ export const CalendarDayCell = ({
   testId,
   renderMarker,
   compact = false,
+  selected = false,
   className,
 }: {
   header: ReactNode;
@@ -63,13 +64,18 @@ export const CalendarDayCell = ({
   renderMarker?: (marker: CalendarMarker, content: ReactNode) => ReactNode;
   /** In a 7-column grid: below `sm` the markers show only their icon (label kept for screen readers). */
   compact?: boolean;
+  /** The day whose details are open below the calendar. */
+  selected?: boolean;
   className?: string;
 }) => (
   <div
     data-testid={testId}
     data-is-today={isToday ? '' : undefined}
     className={clsx(
-      'group relative min-h-20 bg-white px-2 py-2 dark:bg-gray-900',
+      'group relative min-h-20 px-2 py-2',
+      selected
+        ? 'bg-green-50 dark:bg-green-500/10'
+        : 'bg-white dark:bg-gray-900',
       className,
     )}
   >

@@ -100,6 +100,24 @@ describe('UpcomingDays', () => {
       expect(cell).not.toHaveClass('max-sm:hidden');
   });
 
+  it('should keep the first day of a new season on phones when it is empty', async () => {
+    renderWithRouter(
+      <UpcomingDays
+        events={[]}
+        today={{ year: 1, season: 'spring', day: 27 }}
+        plantings={[]}
+        names={NAMES}
+        machines={[]}
+        machineCatalog={MACHINES}
+        machineCatalogStatus="success"
+      />,
+    );
+    await screen.findByRole('heading', { name: 'Próximos dias' });
+    const summerFirst = screen.getByTestId('upcoming-day-summer-1');
+    expect(summerFirst).not.toHaveClass('max-sm:hidden');
+    expect(within(summerFirst).getByText('Verão')).toBeInTheDocument();
+  });
+
   it('should keep today on phones when today is empty', async () => {
     renderEmpty();
     await screen.findByRole('heading', { name: 'Próximos dias' });

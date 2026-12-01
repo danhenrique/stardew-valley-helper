@@ -63,8 +63,8 @@ export const CheckRow = ({
 }) => {
   const id = useId();
   return (
-    <li className="py-3">
-      <div className="relative flex items-start gap-3">
+    <li className="relative py-3">
+      <div className="flex items-start gap-3">
         <div className="flex h-6 shrink-0 items-center">
           <Checkbox
             id={id}
@@ -83,7 +83,8 @@ export const CheckRow = ({
         <div className="min-w-0 flex-1 text-sm/6">
           <label
             htmlFor={id}
-            // The ::after covers the row, so tapping anywhere on it toggles the item (phones).
+            // The ::after covers the whole row (padding included), so tapping anywhere on it
+            // toggles the item, at every width.
             className={clsx(
               'font-medium select-none after:absolute after:inset-0',
               checked

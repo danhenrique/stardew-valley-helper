@@ -25,7 +25,9 @@ describe('CheckRow', () => {
     renderRow();
     const label = screen.getByText('Chirívia');
     expect(label).toHaveClass('after:absolute', 'after:inset-0');
-    expect(label.closest('li')?.firstElementChild).toHaveClass('relative');
+    // The cover spans the whole row, padding included, not only the text line.
+    expect(label.closest('li')).toHaveClass('relative', 'py-3');
+    expect(label.closest('li')?.firstElementChild).not.toHaveClass('relative');
   });
 
   it('should toggle the item when the name is tapped', async () => {
