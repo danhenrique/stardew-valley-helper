@@ -7,6 +7,7 @@ import { AwsClient } from 'aws4fetch';
 import { useCallback, useRef } from 'react';
 import { useAuth } from 'react-oidc-context';
 import { useRuntimeConfig } from './useRuntimeConfig';
+import { useSession } from './useSession';
 
 // Capture the native fetch before any monkey-patching can occur.
 const nativeFetch = globalThis.fetch.bind(globalThis);
@@ -27,7 +28,9 @@ export interface SigV4Client {
 export const useSigV4 = (): SigV4Client => {
   const { cognitoProps } = useRuntimeConfig();
   const auth = useAuth();
-  const user = auth?.user;
+  // The session decides, not a leftover id_token: an expired user is a guest until it signs in again.
+  const signedIn = useSession().status === 'signedIn';
+  const user = signedIn ? auth?.user : undefined;
 
   const cachedCredentials = useRef<{ [key: string]: AwsCredentialIdentity }>(
     {},

@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react';
+import { setTestSession } from './testSession.spec-helpers';
 import { useSigV4 } from './useSigV4';
 
 const fromPool = vi.hoisted(() => vi.fn());
@@ -31,6 +32,7 @@ afterEach(() => {
 
 describe('useSigV4', () => {
   it('should sign guest requests with guest credentials when nobody signed in', async () => {
+    setTestSession('guest');
     fromPool.mockReturnValue(async () => CREDENTIALS);
     const { result } = renderHook(() => useSigV4());
     const request = await result.current.sign('https://api.test/fish', {
@@ -57,7 +59,21 @@ describe('useSigV4', () => {
     );
   });
 
+  it('should use guest credentials when the stored user has expired', async () => {
+    // An expired user keeps its id_token, but the session is a guest one.
+    setTestSession('guest');
+    auth.value = { user: { id_token: 'expired', profile: { sub: 'player' } } };
+    fromPool.mockReturnValue(async () => CREDENTIALS);
+    const { result } = renderHook(() => useSigV4());
+    await result.current.sign('https://api.test/fish', { method: 'GET' });
+    expect(fromPool).toHaveBeenCalledWith({
+      clientConfig: { region: 'sa-east-1' },
+      identityPoolId: 'sa-east-1:pool',
+    });
+  });
+
   it('should reject the request when guest credentials fail', async () => {
+    setTestSession('guest');
     fromPool.mockReturnValue(async () => {
       throw new Error('guest access disabled');
     });
