@@ -111,6 +111,18 @@ export const UpcomingDays = ({
     );
   };
 
+  const days = nextDates(today, UPCOMING_DAYS).map((date) => ({
+    date,
+    markers: calendarMarkers(date, {
+      events,
+      plantings,
+      names,
+      locale,
+      machineMarkers: allMachineMarkers,
+    }),
+  }));
+  const quietWeek = days.slice(1).every((day) => day.markers.length === 0);
+
   return (
     <section className={CARD}>
       <h2 className="text-base/7 font-semibold text-gray-900 dark:text-white">
@@ -122,23 +134,26 @@ export const UpcomingDays = ({
         </div>
       )}
       <div className="mt-4 grid grid-cols-1 gap-px overflow-hidden rounded-md bg-gray-200 text-xs/6 text-gray-700 ring-1 ring-black/5 sm:grid-cols-7 dark:bg-white/10 dark:text-gray-300 dark:ring-white/5">
-        {nextDates(today, UPCOMING_DAYS).map((date) => (
+        {days.map(({ date, markers }, index) => (
           <CalendarDayCell
             key={`${date.year}-${date.season}-${date.day}`}
             testId={`upcoming-day-${date.season}-${date.day}`}
             isToday={sameDate(date, today)}
             header={<DayHeader date={date} />}
-            markers={calendarMarkers(date, {
-              events,
-              plantings,
-              names,
-              locale,
-              machineMarkers: allMachineMarkers,
-            })}
+            markers={markers}
             renderMarker={renderMarker}
+            // Phones list the days in one column: empty future days only take room there.
+            className={
+              index > 0 && markers.length === 0 ? 'max-sm:hidden' : undefined
+            }
           />
         ))}
       </div>
+      {quietWeek && (
+        <p className="mt-3 text-sm text-gray-500 sm:hidden dark:text-gray-400">
+          {t('upcomingNothing')}
+        </p>
+      )}
       <BirthdayGiftsModal
         event={birthday}
         open={birthday !== null}

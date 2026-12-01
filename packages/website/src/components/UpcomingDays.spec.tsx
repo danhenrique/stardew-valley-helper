@@ -58,6 +58,20 @@ const renderDays = async (
 };
 const cells = () => screen.getAllByTestId(/^upcoming-day-/);
 
+/** A quiet week: no events, plantings or machines. */
+const renderEmpty = () =>
+  renderWithRouter(
+    <UpcomingDays
+      events={[]}
+      today={SPRING_3}
+      plantings={[]}
+      names={NAMES}
+      machines={[]}
+      machineCatalog={MACHINES}
+      machineCatalogStatus="success"
+    />,
+  );
+
 beforeEach(() => {
   mocks.useVillagerGifts.mockReturnValue({
     status: 'success',
@@ -73,6 +87,37 @@ describe('UpcomingDays', () => {
     expect(cells()[1]).not.toHaveAttribute('data-is-today');
     expect(within(cells()[0]).getByText('Qua 3')).toBeInTheDocument();
     expect(within(cells()[6]).getByText('Ter 9')).toBeInTheDocument();
+  });
+
+  it('should hide empty future days on phones when they have no marker', async () => {
+    await renderDays();
+    const empty = cells().filter(
+      (cell, index) => index > 0 && !cell.querySelector('ol'),
+    );
+    expect(empty.length).toBeGreaterThan(0);
+    for (const cell of empty) expect(cell).toHaveClass('max-sm:hidden');
+    for (const cell of cells().filter((cell) => cell.querySelector('ol')))
+      expect(cell).not.toHaveClass('max-sm:hidden');
+  });
+
+  it('should keep today on phones when today is empty', async () => {
+    renderEmpty();
+    await screen.findByRole('heading', { name: 'Próximos dias' });
+    expect(cells()[0]).not.toHaveClass('max-sm:hidden');
+  });
+
+  it('should say nothing is coming on phones when every future day is empty', async () => {
+    renderEmpty();
+    expect(await screen.findByText('Nada nos próximos dias.')).toHaveClass(
+      'sm:hidden',
+    );
+  });
+
+  it('should not say nothing is coming when a future day has a marker', async () => {
+    await renderDays();
+    expect(
+      screen.queryByText('Nada nos próximos dias.'),
+    ).not.toBeInTheDocument();
   });
 
   it('should name the new season when the window crosses day 28', async () => {
