@@ -198,6 +198,11 @@ describe('AppShell', () => {
     ]);
   });
 
+  it('should use a smaller top padding on phones when rendered', async () => {
+    await renderShell();
+    expect(screen.getByRole('main')).toHaveClass('py-6', 'sm:py-10');
+  });
+
   it('should show the data license notice when rendered', async () => {
     await renderShell();
     expect(screen.getByText(/ConcernedApe LLC/)).toBeInTheDocument();

@@ -163,7 +163,8 @@
       "seasonLastDay": "Last day of {season, select, spring {Spring} summer {Summer} fall {Fall} other {Winter}}.",
       "plantingsLost": "{count, plural, one {# planting dies} other {# plantings die}} before its harvest.",
       "seePlantings": "See plantings"
-    }
+    },
+    "upcomingNothing": "Nothing in the next days."
   },
   "farming": {
     "title": "Farming",

@@ -26,7 +26,7 @@ import { CreatePlanDialog, MAX_PLAN_NAME } from './CreatePlanDialog';
 export const MAX_PLANS = 20;
 
 const ICON_BUTTON =
-  'relative z-10 rounded-md p-1 text-gray-400 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:hover:text-gray-200';
+  'relative z-10 rounded-md p-2.5 text-gray-400 sm:p-1 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:hover:text-gray-200';
 
 const formatDate = (iso: string, locale: Locale) =>
   new Date(iso).toLocaleDateString(locale, { timeZone: 'UTC' });

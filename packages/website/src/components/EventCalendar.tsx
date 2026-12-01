@@ -1,5 +1,5 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 import type {
   GameDateIn,
@@ -78,6 +78,15 @@ export const EventCalendar = ({
     new Set(KINDS),
   );
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const dayPanel = useRef<HTMLElement>(null);
+  // On a phone the day panel opens below the whole grid, often off screen: bring it into view.
+  useEffect(() => {
+    if (selectedDay !== null)
+      dayPanel.current?.scrollIntoView({
+        block: 'nearest',
+        behavior: 'smooth',
+      });
+  }, [selectedDay]);
   const title = tSeason('title', {
     season: labels.season(shown.season),
     year: shown.year,
@@ -245,6 +254,8 @@ export const EventCalendar = ({
                   key={day}
                   testId={`calendar-day-${day}`}
                   isToday={isToday}
+                  compact
+                  selected={selectedDay === day}
                   markers={markersFor(day)}
                   header={
                     <button
@@ -256,7 +267,9 @@ export const EventCalendar = ({
                           current === day ? null : day,
                         )
                       }
-                      className="relative rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 in-data-is-today:flex in-data-is-today:size-6 in-data-is-today:items-center in-data-is-today:justify-center in-data-is-today:bg-green-600 in-data-is-today:font-semibold in-data-is-today:text-white aria-pressed:font-bold aria-pressed:underline dark:in-data-is-today:bg-green-500"
+                      // The ::after covers the cell (at every width), so tapping anywhere on it
+                      // selects the day.
+                      className="rounded-full after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 in-data-is-today:flex in-data-is-today:size-6 in-data-is-today:items-center in-data-is-today:justify-center in-data-is-today:bg-green-600 in-data-is-today:font-semibold in-data-is-today:text-white aria-pressed:font-bold aria-pressed:underline dark:in-data-is-today:bg-green-500"
                     >
                       <time aria-hidden="true">{day}</time>
                     </button>
@@ -270,6 +283,7 @@ export const EventCalendar = ({
 
       {selectedDay !== null && (
         <section
+          ref={dayPanel}
           aria-label={t('dayEvents', { day: selectedDay })}
           className="rounded-lg bg-white p-4 shadow-sm outline outline-black/5 dark:bg-gray-800/50 dark:outline-white/10"
         >

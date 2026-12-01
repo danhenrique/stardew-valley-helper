@@ -820,6 +820,15 @@ describe('TodayList heading actions and birthdays', () => {
     expect(screen.queryByText('Aldeão Teste')).not.toBeInTheDocument();
   });
 
+  it('should give the row actions a 40px target on phones when a row renders', async () => {
+    renderToday();
+    await screen.findByRole('heading', { name: 'Plantios' });
+    for (const name of ['Editar', 'Remover']) {
+      for (const button of screen.getAllByRole('button', { name }))
+        expect(button).toHaveClass('p-2.5', 'sm:p-1');
+    }
+  });
+
   describe('game icons', () => {
     it('should show the seed sprite when a ready planting has one', async () => {
       renderList([{ ...FLOWER_READY, seedId: 'parsnip-seeds' } as PlantingOut]);

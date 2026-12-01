@@ -77,7 +77,7 @@ const EVENT_ROW =
   'flex items-center justify-between gap-x-6 py-4 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:hover:bg-white/5';
 
 const ICON_BUTTON =
-  'rounded-md p-1 text-gray-400 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:hover:text-red-400';
+  'rounded-md p-2.5 text-gray-400 hover:text-red-600 sm:p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:hover:text-red-400';
 
 /** Icon-only delete button ("Remover", "Esvaziar", "Retirar"). */
 const TrashButton = ({
@@ -99,7 +99,7 @@ const TrashButton = ({
 );
 
 const EDIT_BUTTON =
-  'rounded-md p-1 text-gray-400 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:hover:text-white';
+  'rounded-md p-2.5 text-gray-400 hover:text-gray-900 sm:p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:hover:text-white';
 
 /** Icon-only edit and delete buttons, shown at the end of every planting and machine row. */
 const RowActions = ({

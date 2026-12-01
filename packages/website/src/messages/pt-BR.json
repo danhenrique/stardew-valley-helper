@@ -163,7 +163,8 @@
       "seasonLastDay": "Último dia {season, select, spring {da Primavera} summer {do Verão} fall {do Outono} other {do Inverno}}.",
       "plantingsLost": "{count, plural, one {# plantio morre} other {# plantios morrem}} antes da colheita.",
       "seePlantings": "Ver plantios"
-    }
+    },
+    "upcomingNothing": "Nada nos próximos dias."
   },
   "farming": {
     "title": "Produção",

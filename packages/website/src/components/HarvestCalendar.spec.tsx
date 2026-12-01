@@ -29,6 +29,19 @@ describe('HarvestCalendar', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('should keep the marker text for screen readers on phones when a harvest shows', () => {
+    renderWithIntl(
+      <HarvestCalendar
+        plantings={[BERRY_PLANTING]}
+        names={NAMES}
+        today={{ year: 1, season: 'spring', day: 1 }}
+      />,
+    );
+    const text = within(dayCell(9)).getByText('Sementes de Fruta');
+    expect(text).toHaveClass('max-sm:sr-only');
+    expect(text.closest('p')).toHaveAttribute('title', 'Sementes de Fruta');
+  });
+
   it('should show 28 days in 4 weeks', () => {
     renderWithIntl(
       <HarvestCalendar
