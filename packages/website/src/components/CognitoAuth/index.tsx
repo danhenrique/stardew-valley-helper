@@ -1,4 +1,4 @@
-import React, { PropsWithChildren, useEffect } from 'react';
+import React, { PropsWithChildren } from 'react';
 import { AuthProvider, useAuth } from 'react-oidc-context';
 import { useRuntimeConfig } from '../../hooks/useRuntimeConfig';
 import { Alert } from '../alert';
@@ -40,18 +40,12 @@ const CognitoAuth: React.FC<PropsWithChildren> = ({ children }) => {
   );
 };
 
+/**
+ * Waits for the session, then renders the site whether or not someone signed in: guests use the
+ * guide, and the pages that need an account invite them to sign in (`useSession`).
+ */
 const CognitoAuthInternal: React.FC<PropsWithChildren> = ({ children }) => {
   const auth = useAuth();
-
-  useEffect(() => {
-    if (!auth.isAuthenticated && !auth.isLoading) {
-      auth.signinRedirect();
-    }
-  }, [auth]);
-
-  if (auth.isAuthenticated) {
-    return children;
-  }
 
   if (auth.error) {
     return (
@@ -64,7 +58,9 @@ const CognitoAuthInternal: React.FC<PropsWithChildren> = ({ children }) => {
     );
   }
 
-  return <Spinner />;
+  if (auth.isLoading) return <Spinner />;
+
+  return children;
 };
 
 export default CognitoAuth;

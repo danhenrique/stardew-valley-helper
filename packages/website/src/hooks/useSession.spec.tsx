@@ -1,0 +1,63 @@
+import { renderHook } from '@testing-library/react';
+import { useSession } from './useSession';
+
+const auth = vi.hoisted(() => ({
+  value: {
+    isAuthenticated: false,
+    isLoading: false,
+    signinRedirect: vi.fn(),
+  },
+}));
+const runtime = vi.hoisted(() => ({
+  value: { cognitoProps: { region: 'sa-east-1' } } as {
+    cognitoProps?: { region: string };
+  },
+}));
+vi.mock('react-oidc-context', () => ({ useAuth: () => auth.value }));
+vi.mock('./useRuntimeConfig', () => ({
+  useRuntimeConfig: () => runtime.value,
+}));
+
+afterEach(() => {
+  auth.value = {
+    isAuthenticated: false,
+    isLoading: false,
+    signinRedirect: vi.fn(),
+  };
+  runtime.value = { cognitoProps: { region: 'sa-east-1' } };
+});
+
+describe('useSession', () => {
+  it('should be signed in when the user is authenticated', () => {
+    auth.value = { ...auth.value, isAuthenticated: true };
+    expect(renderHook(() => useSession()).result.current.status).toBe(
+      'signedIn',
+    );
+  });
+
+  it('should be a guest when nobody signed in', () => {
+    expect(renderHook(() => useSession()).result.current.status).toBe('guest');
+  });
+
+  it('should be loading while the session loads', () => {
+    auth.value = { ...auth.value, isLoading: true };
+    expect(renderHook(() => useSession()).result.current.status).toBe(
+      'loading',
+    );
+  });
+
+  it('should count as signed in when local dev runs without Cognito', () => {
+    runtime.value = {};
+    vi.stubEnv('MODE', 'local-dev');
+    expect(renderHook(() => useSession()).result.current.status).toBe(
+      'signedIn',
+    );
+    vi.unstubAllEnvs();
+  });
+
+  it('should sign in through the OIDC redirect when signIn is called', () => {
+    const { result } = renderHook(() => useSession());
+    result.current.signIn();
+    expect(auth.value.signinRedirect).toHaveBeenCalledOnce();
+  });
+});
