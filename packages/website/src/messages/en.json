@@ -153,7 +153,17 @@
     "moreGifts": "+{count} more",
     "allGifts": "See all gifts",
     "villagerPage": "Villager page",
-    "noLovedGifts": "No loved gifts in the data."
+    "noLovedGifts": "No loved gifts in the data.",
+    "alerts": {
+      "label": "Today's alerts",
+      "festival": "{festival} is today.",
+      "festivalShopsClosed": "{festival} is today, and the shops close.",
+      "seeEvent": "See event",
+      "seasonEndIn": "{days, plural, one {# day} other {# days}} left in {season}.",
+      "seasonLastDay": "Last day of {season}.",
+      "plantingsLost": "{count, plural, one {# planting won't survive} other {# plantings won't survive}} the change of season.",
+      "seePlantings": "See plantings"
+    }
   },
   "farming": {
     "title": "Farming",
