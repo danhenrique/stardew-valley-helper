@@ -9,13 +9,13 @@ const farms = [
   { id: 'forest', label: 'Floresta' },
 ];
 
-const setup = (locale?: Locale) => {
+const setup = (locale?: Locale, pending = false) => {
   const onCreate = vi.fn();
   renderWithIntl(
     <CreatePlanDialog
       open
       farms={farms}
-      pending={false}
+      pending={pending}
       onClose={vi.fn()}
       onCreate={onCreate}
     />,
@@ -26,6 +26,13 @@ const setup = (locale?: Locale) => {
 
 describe('CreatePlanDialog', () => {
   afterEach(() => cleanup());
+
+  it('should say Criando… on the disabled button while the plan is created', () => {
+    const { dialog } = setup(undefined, true);
+    expect(
+      within(dialog).getByRole('button', { name: 'Criando…' }),
+    ).toBeDisabled();
+  });
 
   it('should render the farm options outside the dialog panel when the select opens', async () => {
     const { dialog } = setup();

@@ -75,6 +75,8 @@ type AppShellProps = PropsWithChildren<{
   onSignIn?: () => void;
   /** Game day control, in a strip under the bar. */
   dayNav?: ReactNode;
+  /** Save status, beside the game day control. */
+  status?: ReactNode;
   /** Search trigger, shown in the bar at every width. */
   search?: ReactNode;
 }>;
@@ -84,6 +86,7 @@ export const AppShell = ({
   onSignOut,
   onSignIn,
   dayNav,
+  status,
   search,
   children,
 }: AppShellProps) => {
@@ -204,8 +207,17 @@ export const AppShell = ({
           </div>
         </div>
         {dayNav && (
-          <div className="flex justify-center border-t border-gray-200 px-4 py-2 dark:border-white/10">
-            {dayNav}
+          <div className="flex justify-center border-t border-gray-200 px-2 py-2 sm:px-4 dark:border-white/10">
+            {/* The status hangs to the right of the centered control, so the arrows never
+                move when it appears between quick clicks. */}
+            <div className="relative flex items-center">
+              {dayNav}
+              {status && (
+                <div className="absolute inset-y-0 left-full ml-1.5 flex items-center">
+                  {status}
+                </div>
+              )}
+            </div>
           </div>
         )}
 

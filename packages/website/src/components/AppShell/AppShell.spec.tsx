@@ -26,6 +26,7 @@ const renderShell = async (
           userName="Jogador"
           onSignOut={onSignOut}
           dayNav={<p>controle do dia</p>}
+          status={<p>status do salvamento</p>}
           search={search}
         >
           <Outlet />
@@ -217,6 +218,13 @@ describe('AppShell', () => {
   it('should show the day control once, in the strip under the bar', async () => {
     await renderShell();
     expect(screen.getAllByText('controle do dia')).toHaveLength(1);
+  });
+
+  it('should show the save status beside the day control', async () => {
+    await renderShell();
+    const status = screen.getByText('status do salvamento');
+    const row = screen.getByText('controle do dia').parentElement;
+    expect(row?.contains(status)).toBe(true);
   });
 
   it('should show the theme toggle when rendered', async () => {

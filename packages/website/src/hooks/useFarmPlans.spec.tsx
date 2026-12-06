@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { StardewValleyApiContext } from '../components/StardewValleyApiProvider';
 import { StardewValleyApi } from '../generated/stardew-valley-api/client.gen';
@@ -9,6 +9,7 @@ import {
   useFarmPlan,
   useUpdateFarmPlan,
 } from './useFarmPlans';
+import { useIsSaving } from './useSaving';
 
 const PLAN = {
   id: 'p1',
@@ -22,10 +23,11 @@ const PLAN = {
 
 // Real generated client and options proxy; only `fetch` is faked. GET always returns the
 // original PLAN, so anything newer in the cache must come from the PUT response.
-const setup = () => {
+const setup = (putGate?: Promise<void>) => {
   const fetch = vi.fn(async (input: unknown, init?: RequestInit) => {
     const request = input instanceof Request ? input : undefined;
     const method = init?.method ?? request?.method ?? 'GET';
+    if (method === 'PUT') await putGate;
     if (method === 'DELETE') return new Response(null, { status: 204 });
     let body: unknown = PLAN;
     if (method === 'PUT') {
@@ -55,6 +57,30 @@ const setup = () => {
 };
 
 describe('farm plan hooks', () => {
+  it('should leave the autosave out of the header indicator', async () => {
+    let open!: () => void;
+    const { wrapper } = setup(
+      new Promise<void>((resolve) => {
+        open = resolve;
+      }),
+    );
+    const { result } = renderHook(
+      () => ({ update: useUpdateFarmPlan(), saving: useIsSaving() }),
+      { wrapper },
+    );
+    act(() =>
+      result.current.update.mutate({
+        planId: 'p1',
+        name: 'B',
+        objects: [],
+        version: 1,
+      }),
+    );
+    await waitFor(() => expect(result.current.update.isPending).toBe(true));
+    expect(result.current.saving).toBe(false);
+    await act(async () => open());
+  });
+
   it('should store the saved plan from the update response in the detail cache', async () => {
     const { fetch, wrapper } = setup();
     const { result } = renderHook(

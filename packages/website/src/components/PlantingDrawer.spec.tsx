@@ -78,6 +78,15 @@ const pickBerry = async () => {
 };
 
 describe('PlantingDrawer', () => {
+  it('should say Salvando… on the disabled button while the planting saves', () => {
+    mocks.useCreatePlanting.mockReturnValue({
+      mutate: create,
+      isPending: true,
+    });
+    renderDrawer();
+    expect(screen.getByRole('button', { name: 'Salvando…' })).toBeDisabled();
+  });
+
   it('should disable Salvar while no seed is chosen', () => {
     renderDrawer();
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();

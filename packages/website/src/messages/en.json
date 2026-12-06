@@ -39,7 +39,10 @@
     "stepper": {
       "decrease": "Decrease {label}",
       "increase": "Increase {label}"
-    }
+    },
+    "saving": "Saving…",
+    "creating": "Creating…",
+    "deleting": "Deleting…"
   },
   "nav": {
     "today": "Today",
@@ -90,6 +93,10 @@
       "fish": "Where and when to catch each fish",
       "villagers": "Gifts and birthdays",
       "shops": "Hours and catalogs"
+    },
+    "sync": {
+      "label": "Sync status",
+      "saving": "Saving…"
     }
   },
   "theme": {
