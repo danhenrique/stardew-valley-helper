@@ -8,6 +8,7 @@ import type {
   ProfileIn,
 } from '../generated/stardew-valley-api/types.gen';
 import { useUpdateProfile } from './useGameData';
+import { PROFILE_SCOPE } from './useSaving';
 
 const ME_KEY = ['me'];
 const ME: MeOut = {
@@ -89,6 +90,29 @@ describe('useUpdateProfile', () => {
       ...NEXT,
       artisan: false,
     });
+  });
+
+  it('should stay pending until the refetch brings the new day data', async () => {
+    const request = deferred();
+    const refetch = deferred();
+    const { invalidate, result } = setup(() => request.promise);
+    invalidate.mockReturnValue(refetch.promise.then(() => undefined));
+    act(() => result.current.mutate(NEXT));
+    await act(async () => request.resolve(NEXT));
+    await waitFor(() => expect(invalidate).toHaveBeenCalled());
+    expect(result.current.isPending).toBe(true);
+    await act(async () => refetch.resolve(NEXT));
+    await waitFor(() => expect(result.current.isPending).toBe(false));
+  });
+
+  it('should run in the profile scope the busy page watches', () => {
+    const { queryClient, result } = setup(() => new Promise(() => {}));
+    act(() => result.current.mutate(NEXT));
+    expect(
+      queryClient.isMutating({
+        predicate: (m) => m.options.scope?.id === PROFILE_SCOPE.id,
+      }),
+    ).toBe(1);
   });
 
   it('should roll back to the previous profile when the API fails', async () => {

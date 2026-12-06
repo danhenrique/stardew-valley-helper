@@ -23,6 +23,7 @@ import type { ValueFertilizer, ValueMode } from '../lib/seedValues';
 import { buildOffers } from '../lib/shopCatalog';
 import { buildShops } from '../lib/shops';
 import { buildVillagers, movieTastes } from '../lib/villagers';
+import { PROFILE_SCOPE, SILENT_MUTATION } from './useSaving';
 import { useSession } from './useSession';
 import { useStardewValleyApi } from './useStardewValleyApi';
 
@@ -184,7 +185,7 @@ export const useUpdateProfile = () => {
   const { status } = useSession();
   // A guest's day lives in this browser: same contract, saved locally.
   const guest = useMutation({
-    scope: { id: 'updateProfile' },
+    scope: PROFILE_SCOPE,
     mutationFn: async (profile: ProfileIn): Promise<ProfileOut> => {
       const current =
         queryClient.getQueryData<MeOut>(GUEST_ME_KEY)?.profile ??
@@ -199,7 +200,7 @@ export const useUpdateProfile = () => {
   const options = api.updateProfile.mutationOptions();
   const remote = useMutation({
     ...options,
-    scope: { id: 'updateProfile' },
+    scope: PROFILE_SCOPE,
     onMutate: async (profile) => {
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<MeOut>(queryKey);
@@ -230,12 +231,18 @@ export const useUpdateProfile = () => {
 
 export const useSchedulePreview = () => {
   const api = useStardewValleyApi();
-  return useMutation(api.previewSchedule.mutationOptions());
+  return useMutation({
+    ...api.previewSchedule.mutationOptions(),
+    meta: SILENT_MUTATION,
+  });
 };
 
 export const useMachineSchedulePreview = () => {
   const api = useStardewValleyApi();
-  return useMutation(api.previewMachineSchedule.mutationOptions());
+  return useMutation({
+    ...api.previewMachineSchedule.mutationOptions(),
+    meta: SILENT_MUTATION,
+  });
 };
 
 /** Festivals, villager birthdays, foraging events and crop deadlines, merged into one list. */

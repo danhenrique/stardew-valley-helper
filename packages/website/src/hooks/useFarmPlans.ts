@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useLocale } from 'use-intl';
 import { toCatalog } from '../lib/farmPlanner/catalog';
 import { toTerrain } from '../lib/farmPlanner/terrain';
+import { SILENT_MUTATION } from './useSaving';
 import { useStardewValleyApi } from './useStardewValleyApi';
 import { useStardewValleyApiClient } from './useStardewValleyApiClient';
 
@@ -99,6 +100,8 @@ export const useUpdateFarmPlan = () => {
   const invalidate = useInvalidatePlans();
   return useMutation({
     ...api.updateFarmPlan.mutationOptions(),
+    // The planner autosaves through here and shows its own SaveStatus.
+    meta: SILENT_MUTATION,
     onSuccess: (saved, { planId }) => {
       // The response is the stored plan: an editor opened next starts from it, not a stale copy.
       queryClient.setQueryData(api.getFarmPlan.queryKey({ planId }), saved);
