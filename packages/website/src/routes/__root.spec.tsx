@@ -38,6 +38,13 @@ vi.mock('../components/AppShell', () => ({
 vi.mock('../components/GameDayNavContainer', () => ({
   GameDayNavContainer: () => null,
 }));
+// The save status reads the query client, which these layout tests do not provide.
+vi.mock('../components/SyncIndicator', () => ({
+  SyncIndicator: () => null,
+  SavingProfileFade: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
+}));
 // The pages fetch game data; the locale tests only need the layout.
 vi.mock('./{-$locale}/index', async () => {
   const { createFileRoute } = await import('@tanstack/react-router');

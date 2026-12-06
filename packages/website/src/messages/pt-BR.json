@@ -39,7 +39,10 @@
     "stepper": {
       "decrease": "Diminuir {label}",
       "increase": "Aumentar {label}"
-    }
+    },
+    "saving": "Salvando…",
+    "creating": "Criando…",
+    "deleting": "Excluindo…"
   },
   "nav": {
     "today": "Hoje",
@@ -90,6 +93,10 @@
       "fish": "Onde e quando pescar cada peixe",
       "villagers": "Presentes e aniversários",
       "shops": "Horários e catálogos"
+    },
+    "sync": {
+      "label": "Sincronização",
+      "saving": "Salvando…"
     }
   },
   "theme": {

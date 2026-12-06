@@ -10,6 +10,7 @@ import { GlobalSearch } from '../components/GlobalSearch';
 import { NotFoundPage } from '../components/NotFoundPage';
 import { NotificationsProvider } from '../components/Notifications';
 import { RouteIntlProvider } from '../components/RouteIntlProvider';
+import { SavingProfileFade, SyncIndicator } from '../components/SyncIndicator';
 import { useSession } from '../hooks/useSession';
 import { legacyRedirect } from '../lib/legacyRoutes';
 import {
@@ -48,9 +49,12 @@ const RootLayout = () => {
           onSignOut={signOut}
           onSignIn={session.status === 'guest' ? session.signIn : undefined}
           dayNav={<GameDayNavContainer />}
+          status={<SyncIndicator />}
           search={<GlobalSearch />}
         >
-          <Outlet />
+          <SavingProfileFade>
+            <Outlet />
+          </SavingProfileFade>
         </AppShell>
       </NotificationsProvider>
     </RouteIntlProvider>
