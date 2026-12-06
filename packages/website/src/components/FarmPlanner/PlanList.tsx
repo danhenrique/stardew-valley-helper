@@ -22,6 +22,7 @@ import { Modal } from '../Modal';
 import { apiErrorMessage, useNotifications } from '../Notifications';
 import { SkeletonPage } from '../Skeleton';
 import { CreatePlanDialog, MAX_PLAN_NAME } from './CreatePlanDialog';
+import { PendingLabel } from '../PendingLabel';
 
 export const MAX_PLANS = 20;
 
@@ -245,7 +246,11 @@ export function PlanList() {
               disabled={deletePlan.isPending}
               className="rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-500 dark:shadow-none dark:hover:bg-red-400"
             >
-              {t('deleteAction')}
+              <PendingLabel
+                pending={deletePlan.isPending}
+                label={t('deleteAction')}
+                pendingLabel={common('deleting')}
+              />
             </button>
           </div>
         }

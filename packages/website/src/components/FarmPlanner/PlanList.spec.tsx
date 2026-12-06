@@ -96,6 +96,21 @@ beforeEach(() => {
 });
 
 describe('PlanList', () => {
+  it('should say Excluindo… on the disabled button while the plan is deleted', async () => {
+    setup([plan(1)]);
+    mocks.useDeleteFarmPlan.mockReturnValue({
+      mutateAsync: del,
+      isPending: true,
+    });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Excluir Plano 1' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      within(dialog).getByRole('button', { name: 'Excluindo…' }),
+    ).toBeDisabled();
+  });
+
   it('should format the plan date and farm name in the English locale', async () => {
     setup([plan(1, { updatedAt: '2026-11-23T10:00:00Z' })], undefined, 'en');
     const items = await screen.findAllByRole('listitem');

@@ -28,6 +28,7 @@ import { apiErrorMessage, useNotifications } from './Notifications';
 import { type PlantingDraft, PlantingForm } from './PlantingForm';
 import { SchedulePreview } from './SchedulePreview';
 import { useLabels } from './useLabels';
+import { PendingLabel } from './PendingLabel';
 
 // Adapted from Tailwind Plus overlays/drawers/05-with-sticky-footer.jsx (via ItemDrawer)
 
@@ -157,7 +158,11 @@ export const PlantingDrawer = ({
           disabled={!draft || saving}
           className="rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-green-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 disabled:opacity-50 dark:bg-green-500 dark:hover:bg-green-400"
         >
-          {tCommon('save')}
+          <PendingLabel
+            pending={saving}
+            label={tCommon('save')}
+            pendingLabel={tCommon('saving')}
+          />
         </button>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { SelectMenu } from '../form/SelectMenu';
 import { Modal } from '../Modal';
+import { PendingLabel } from '../PendingLabel';
 
 export const MAX_PLAN_NAME = 60;
 
@@ -91,7 +92,11 @@ function CreatePlanForm({
           disabled={!valid || pending}
           className="rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-green-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-green-500 dark:hover:bg-green-400"
         >
-          {t('submit')}
+          <PendingLabel
+            pending={pending}
+            label={t('submit')}
+            pendingLabel={tc('creating')}
+          />
         </button>
       </div>
     </form>

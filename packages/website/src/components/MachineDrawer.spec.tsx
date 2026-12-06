@@ -73,6 +73,15 @@ const pickKegWine = async () => {
 };
 
 describe('MachineDrawer', () => {
+  it('should say Salvando… on the disabled button while the batch saves', () => {
+    mocks.useUpdateMachineBatch.mockReturnValue({
+      mutate: update,
+      isPending: true,
+    });
+    renderDrawer();
+    expect(screen.getByRole('button', { name: 'Salvando…' })).toBeDisabled();
+  });
+
   it('should disable Salvar while no machine is chosen', () => {
     renderDrawer();
     expect(
